@@ -1,0 +1,60 @@
+schema_version: spec/1
+id: LAG-S-002
+repo: lago
+app: brain
+milestone: LAG-M-V0.1
+title: Activate LAG-M-V0.1, Add rule_scores/1 & judge_calibration/1 Schemas & ADR-005
+why: Establish canonical Draft 2020-12 JSON Schemas for guardrail rule scoring and qualitative Judge calibration so tempo and chapeleira integrate against a single fail-closed Plane 1 contract during v0.1.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-001
+in_scope:
+  - Flip docs/milestones/v0.1.yaml status from planned to active
+  - Add schemas/rule_scores.schema.json (rule_scores/1) with fail-closed security_fixed invariant
+  - Add schemas/judge_calibration.schema.json (judge_calibration/1) with fail-closed gating_eligible invariant
+  - Add docs/adr/ADR-005-beta-snapshot-and-v0.1-backlog.md recording post-beta snapshot and 10-issue v0.1 DAG
+  - Regenerate STATUS.md deterministically via quilombo/scripts/status.ts
+out_of_scope:
+  - Modifying existing alpha/beta schemas or milestones
+  - Publishing v0.1.0 releases before Wave 4 owner sign-off
+anchors:
+  - path: docs/milestones/v0.1.yaml
+    symbol: LAG-M-V0.1
+    kind: section
+  - path: schemas/rule_scores.schema.json
+    symbol: rule_scores/1
+    kind: schema
+  - path: schemas/judge_calibration.schema.json
+    symbol: judge_calibration/1
+    kind: schema
+  - path: docs/adr/ADR-005-beta-snapshot-and-v0.1-backlog.md
+    symbol: LAG-ADR-005
+    kind: file_new
+verify_layers:
+  - schema
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: schema
+    statement: Both rule_scores.schema.json and judge_calibration.schema.json pass JSON Schema Draft 2020-12 validation with additionalProperties false and fail-closed security/gating conditionals
+    oracle: Draft202012Validator.check_schema plus positive and negative payload assertions exit 0
+    recipe: "uv --project ../tempo run python -c \"import json, pathlib, jsonschema; [jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text())) for p in pathlib.Path('schemas').glob('*.json')]\""
+    threshold: "100% pass"
+  - id: AC-2
+    layer: contract
+    statement: docs/milestones/v0.1.yaml is status active and ADR-005 links all 10 v0.1 issues across 5 waves
+    oracle: validate_adlc.ts passes across all 7 repos and STATUS.md refreshes cleanly
+    recipe: bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: Zero secrets, OCIDs, namespaces, local home paths, or line-number anchors exist in lago
+    oracle: gitleaks and grep report zero hits
+    recipe: gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-002-01
+updated: "2026-12-28"
