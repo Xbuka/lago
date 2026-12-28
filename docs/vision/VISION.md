@@ -149,6 +149,7 @@ flowchart LR
   3. `Review` *(pinned to HEAD SHA)*: rubric review, blast radius, anti-slop, security.
   4. `Decisions` *(pinned to HEAD SHA)*: non-obvious choices, dogfood fixes, and backlog.
   5. `Bench A-B` *(`embedded_html`, optional)*: required when labeled `bench` or `perf`.
+  All human-in-the-loop review surfaces (e.g., `saci` gold-set tables, calibration sign-offs, audit checklists) belong strictly in the PR Artifacts tab—never in the PR body—so PR descriptions stay concise and auto-merge-ready.
   Every change enters `main` exclusively via Pull Request.
 - **Per-milestone releases run post-merge on `main`:** each completed milestone produces an
   annotated SemVer tag, a deterministic release artifact bundle (`.tar.gz`), `SHA256SUMS`,

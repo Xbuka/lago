@@ -19,7 +19,7 @@ During `LAG-M-V0.1` execution and Wave 4 readiness review, four concrete refinem
 1. Local `$0` inference must never depend on or recommend Ollama; Boiuna uses its own engine (`llm-homelab` -> `capoeira` in `v0.2`).
 2. The owner has a `$10/mo` Google AI Studio `GEMINI_API_KEY` budget, and Google AI Studio's **Gemini Decisions API** (`gemini-decision-2`) maps 1:1 to `saci`'s typed `noul`/`choice`/`score` calibrated Judge design with zero output tokens billed.
 3. `tempo-otlp-export` must be validated as vendor-neutral OpenTelemetry (`OTLP/HTTP`) without requiring Datadog.
-4. Reviewing 24 raw JSONL cases across folders is poor human UX; `EC-2` needs a single-page Markdown review sheet rendered directly in Git and inside the PR description.
+4. Reviewing 24 raw JSONL cases across folders is poor human UX; `EC-2` needs a single-page Markdown review sheet published strictly in the GitHub PR Artifacts tab (`Review`) rather than dumped into the PR description.
 
 ## Decisions
 1. **Local Inference Boundary (Zero Ollama):**
@@ -33,9 +33,10 @@ During `LAG-M-V0.1` execution and Wave 4 readiness review, four concrete refinem
 3. **Vendor-Neutral OpenTelemetry OTLP/HTTP:**
    - `tempo-otlp-export` targets standard `OTLP/HTTP` (`OTEL_EXPORTER_OTLP_ENDPOINT` + `OTEL_EXPORTER_OTLP_HEADERS`) validated via local OTel collector / Jaeger / Grafana LGTM / mock HTTP / offline JSONL.
    - Datadog (GitHub Student Pack) is strictly optional.
-4. **Human-Readable `EC-2` Gold-Set Review UX:**
-   - Every `saci` gold set must ship a single-page Markdown review sheet (`evals/saci/GOLD_REVIEW.md`, generated deterministically via `tempo-judge-eval --render-review`).
-   - The full review table must be embedded directly in the PR description / `Review` artifact so the owner can audit and approve all cases in one glance.
+4. **Human-in-the-Loop Surfaces Live Strictly in PR Artifacts (Auto-Merge Ready):**
+   - Every human-in-the-loop review surface (`saci` `GOLD_REVIEW.md` tables, calibration sign-offs, audit checklists, diff walkthroughs) MUST be published to the GitHub **PR Artifacts tab** (`Review`, `Proof`, `Decisions`, or `Bench A-B`), NEVER dumped into the PR description.
+   - PR descriptions stay concise cover sheets so routine PRs remain clean and auto-merge-ready.
+   - Every `saci` gold set still commits `evals/saci/GOLD_REVIEW.md` (generated deterministically via `tempo-judge-eval --render-review`) as the single-page source mirrored into the `Review` PR Artifact.
 
 ## Consequences
 - **Improves:** Predictable `$0`/low-cost calibration, zero vendor lock-in, single-pass calibrated probabilities without brittle JSON parsing, and fast human `EC-2` sign-off.
