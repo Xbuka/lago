@@ -1,0 +1,43 @@
+---
+type: ADR
+id: LAG-ADR-006
+title: "ADR-006: Gemini Decisions API, Zero-Ollama Engine Boundary, OTel-First & EC-2 Review UX"
+description: "Records owner decisions aligning Plane 1 Vision and v0.1 contracts: strictly Boiuna's own local engine (no Ollama), Gemini Decisions API (gemini-decision-2) for calibrated Judge calls, vendor-neutral OTel OTLP/HTTP (Datadog optional), and single-page GOLD_REVIEW.md UX for EC-2."
+repo: lago
+status: accepted
+date: 2026-12-28
+tags: [adr, v0.1, saci, gemini-decisions, opentelemetry, local-engine, ec-2]
+---
+
+# ADR-006: Gemini Decisions API, Zero-Ollama Boundary, OTel-First & `EC-2` Review UX
+
+## Status
+Accepted (2026-12-28)
+
+## Context
+During `LAG-M-V0.1` execution and Wave 4 readiness review, four concrete refinements were agreed with the owner before closing `v0.1.0`:
+1. Local `$0` inference must never depend on or recommend Ollama; Boiuna uses its own engine (`llm-homelab` -> `capoeira` in `v0.2`).
+2. The owner has a `$10/mo` Google AI Studio `GEMINI_API_KEY` budget, and Google AI Studio's **Gemini Decisions API** (`gemini-decision-2`) maps 1:1 to `saci`'s typed `noul`/`choice`/`score` calibrated Judge design with zero output tokens billed.
+3. `tempo-otlp-export` must be validated as vendor-neutral OpenTelemetry (`OTLP/HTTP`) without requiring Datadog.
+4. Reviewing 24 raw JSONL cases across folders is poor human UX; `EC-2` needs a single-page Markdown review sheet rendered directly in Git and inside the PR description.
+
+## Decisions
+1. **Local Inference Boundary (Zero Ollama):**
+   - Local `$0` inference uses strictly Boiuna's own engine (`llm-homelab` today, migrating into `capoeira` in `LAG-M-V0.2`, loopback `127.0.0.1:8011`/`8081`).
+   - Ollama is prohibited in Boiuna pipelines, tooling, and documentation.
+2. **Calibrated Judge via Gemini Decisions API (`gemini-decision-2`):**
+   - Decision Ladder Layer 2 (`tempo/saci` & `judge_cascade.py`) adopts `POST https://generativelanguage.googleapis.com/v1beta/decisions` (`x-goog-api-key` header, stdlib HTTP, zero vendor SDK).
+   - Evaluates typed closed-set questions (`noul`, `choice`, `score`) in one prefill pass with zero output tokens billed, staying well inside the `$10/mo` Studio budget.
+   - Escalates to frontier System-2 only when `min_confidence < 0.85` or `risk_hit == true`.
+   - Any GitHub Actions integration runs strictly advisory via `workflow_dispatch` or explicit `judge:gemini` label on a protected Environment Secret (never on untrusted fork PRs; never secrets in Git).
+3. **Vendor-Neutral OpenTelemetry OTLP/HTTP:**
+   - `tempo-otlp-export` targets standard `OTLP/HTTP` (`OTEL_EXPORTER_OTLP_ENDPOINT` + `OTEL_EXPORTER_OTLP_HEADERS`) validated via local OTel collector / Jaeger / Grafana LGTM / mock HTTP / offline JSONL.
+   - Datadog (GitHub Student Pack) is strictly optional.
+4. **Human-Readable `EC-2` Gold-Set Review UX:**
+   - Every `saci` gold set must ship a single-page Markdown review sheet (`evals/saci/GOLD_REVIEW.md`, generated deterministically via `tempo-judge-eval --render-review`).
+   - The full review table must be embedded directly in the PR description / `Review` artifact so the owner can audit and approve all cases in one glance.
+
+## Consequences
+- **Improves:** Predictable `$0`/low-cost calibration, zero vendor lock-in, single-pass calibrated probabilities without brittle JSON parsing, and fast human `EC-2` sign-off.
+- **Degrades:** Adds a small stdlib adapter (`gemini_decisions.py`) and one generated Markdown view (`GOLD_REVIEW.md`) kept in sync by tests.
+- **Mitigation:** Offline unit + mock-HTTP contract tests cover the full adapter; `judge.py`/`judge_cascade.py` remain fail-closed `advisory` until `judge_under_classification == 0` and `human_signed_off == true`.

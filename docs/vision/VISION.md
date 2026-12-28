@@ -220,9 +220,9 @@ the final tree hash (`tests_run > 0`):
 ## 6. Decision Ladder, Medallion & Student Pack Portability
 
 - **Decision Ladder (cheapest sufficient intelligence):**
-  `0. Deterministic (chapeleira)` -> `1. Local Classifiers / Laya / SLMs (tempo/palavras)` -> `2. Calibrated Judge (JEV/Cleff, tempo/saci)` -> `3. Frontier LLM (last resort)`.
+  `0. Deterministic (chapeleira)` -> `1. Local Engine ($0: capoeira, zero Ollama) & Local Classifiers / Laya / SLMs (tempo/palavras)` -> `2. Calibrated Decisions Judge (Gemini Decisions API noul/choice/score + JEV cascade, tempo/saci)` -> `3. Frontier LLM (last resort)`.
 - **Medallion as data contract (`tempo/mefisto`):** Bronze RO (any repo: `agentsview`, `run_record/1`, OTLP, `paje`) -> Silver (normalized, redacted, exact conservation) -> Gold (DuckDB/Parquet serving cost metrics, rule scores, JIT context, eval/training datasets).
-- **Student Pack without lock-in:** Datadog (OTLP exporter), Doppler (`secrets run` adapter), Sentry (error/alert exporter), and MongoDB Atlas (future trigger: ~1M records or multi-writer) always sit behind open standards and Ports & Adapters with local defaults.
+- **OpenTelemetry-first & Student Pack without lock-in:** standard OTLP/HTTP (local OTel collector, Jaeger, Grafana LGTM, or offline JSONL) comes first; Datadog (optional OTLP target), Doppler (`secrets run` adapter), Sentry (error/alert exporter), and MongoDB Atlas (future trigger: ~1M records or multi-writer) always sit behind open standards and Ports & Adapters with local defaults.
 
 ## 7. Adopted *AI-Native SDLC Playbook* Practices (Deterministic-First)
 
