@@ -1,0 +1,44 @@
+schema_version: milestone/1
+id: LAG-M-V0.2
+version: v0.2
+kind: improvement
+repo: lago
+scope: global
+active_repos:
+  - capoeira
+  - paje
+  - quilombo
+title: Local Engine ($0), Secrets Port/Adapter & Paired Arena
+objective: Bring the local inference engine (capoeira) and neutral paired-benchmark arena (paje) into Boiuna to cut marginal attempt cost toward zero and validate gains scientifically.
+depends_on:
+  - LAG-M-V0.1
+in_scope:
+  - Migrate llm-homelab/engine into capoeira (Rust + Metal/CUDA, OpenAI-compat HTTP/SSE, parity oracle)
+  - Zero-overhead asynchronous OTel emission inside capoeira
+  - Migrate llm-homelab/bench into paje (Bun/TS + mise, zero Python) with paired_bench, A/A noise calibration, min_gain, and 8 gates
+  - Config regression evals at $0 on paje + capoeira for AGENTS.md, REVIEW.md, skills, and capi rules
+  - Secrets Port/Adapter (secrets run) in quilombo (Doppler, Keychain, local vault, GitHub Secrets)
+out_of_scope:
+  - Autonomous OTP Agent Control Plane loop (starts in v0.3)
+exit_criteria:
+  - id: EC-1
+    statement: Parity oracle preserved on capoeira with one real A/A calibration and keep/discard run in paje
+    metric: parity_and_aa_pass
+    threshold: "100%"
+    proof: paje Bench A-B embedded_html PR Artifact
+  - id: EC-2
+    statement: secrets run Port/Adapter swaps cleanly between local vault and Doppler
+    metric: secrets_adapter_swap_pass
+    threshold: "100%"
+    proof: quilombo contract test suite
+nfr_tradeoffs:
+  improves:
+    - Zero marginal inference cost per retry and scientific keep/discard rigor
+  degrades:
+    - Requires local Mac GPU runner availability
+  mitigation: Keep OpenAI-compat HTTP endpoint cleanly swappable with cloud providers.
+specs: []
+status: planned
+related:
+  - docs/vision/VISION.md
+updated: "2026-12-28"

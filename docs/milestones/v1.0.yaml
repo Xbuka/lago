@@ -1,0 +1,48 @@
+schema_version: milestone/1
+id: LAG-M-V1.0
+version: v1.0
+kind: improvement
+repo: lago
+scope: global
+active_repos:
+  - lago
+  - quilombo
+  - chapeleira
+  - escarlate
+  - tempo
+  - capoeira
+  - paje
+title: Ideal Vision — Complete Portable Boiuna Platform
+objective: Operate the closed-loop ADLC/ACP platform continuously across Boiuna repos and at least one external consulting-style repo with proven north-star gains and zero vendor lock-in.
+depends_on:
+  - LAG-M-V0.4
+in_scope:
+  - All test and verify layers active per artifact type (including UX screenshots/video/trace, property/fuzz, opt-in mutation, and formal verification pilots)
+  - Graduated autonomy L1 -> L2 -> low-risk L3 pilot with kill switch and sampled human audit
+  - Thin MCP adapter over indio for shell-less clients (optional)
+  - External consulting-style repository validation with Legacy SoT / Linkage adapter
+out_of_scope:
+  - Removing human accountability from production gates
+exit_criteria:
+  - id: EC-1
+    statement: Sustained improvement in at least one north-star metric with zero regression on the other
+    metric: north_star_improvement_verified
+    threshold: "100%"
+    proof: multi-window mefisto Gold report across Boiuna plus one external repo
+  - id: EC-2
+    statement: All Student Pack adapters pass swap test to local/open-source defaults
+    metric: adapter_swap_pass
+    threshold: "100%"
+    proof: automated swap test report
+nfr_tradeoffs:
+  improves:
+    - Fully portable, auditable, cost-optimized ADLC/ACP platform
+  degrades:
+    - Higher governance surface across seven repositories
+  mitigation: Automated indio/status views, Control Bands, and strict PR-only rulesets.
+specs: []
+status: planned
+related:
+  - docs/vision/VISION.md
+  - docs/intent.md
+updated: "2026-12-28"

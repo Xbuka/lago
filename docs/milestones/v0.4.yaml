@@ -1,0 +1,44 @@
+schema_version: milestone/1
+id: LAG-M-V0.4
+version: v0.4
+kind: improvement
+repo: lago
+scope: global
+active_repos:
+  - tempo
+  - quilombo
+  - chapeleira
+title: Decision Ladder, Intelligence, Bootstrap & Deploy
+objective: Activate data-trained local classifiers/Laya, grounded RAG/OKF memory, deterministic Control Bands enforcement, guided stack bootstrapping, and the first live deployed service.
+depends_on:
+  - LAG-M-V0.3
+in_scope:
+  - tempo/palavras local classifiers and Laya trained on real Gold outcomes
+  - Doc-grounded RAG/knowledge packs with provenance/version and scoped OKF memory
+  - Deterministic Western Electric Control Bands enforcement (policies/bands.yaml) with incident-to-eval
+  - Guided bootstrap CLI/skill for new code and infra stacks with NFR trade-offs and Legacy SoT modes
+  - First real service deploy via quilombo reusable CI/CD with smoke test and OTel export
+out_of_scope:
+  - Unverified vendor lock-in outside Ports & Adapters
+exit_criteria:
+  - id: EC-1
+    statement: Measured routing savings from Decision Ladder with zero quality regression
+    metric: routing_cost_savings_pct
+    threshold: "> 0%"
+    proof: paje paired benchmark report against baseline
+  - id: EC-2
+    statement: New stack bootstrap completes under 15 minutes with live smoke check and OTel traces
+    metric: bootstrap_onboarding_minutes
+    threshold: "< 15"
+    proof: smoke test receipt and OTel trace record
+nfr_tradeoffs:
+  improves:
+    - Lower cost per verified change and repeatable consulting onboarding
+  degrades:
+    - Additional model/pack calibration lifecycle
+  mitigation: Fallback deterministically whenever classifier confidence drops below threshold.
+specs: []
+status: planned
+related:
+  - policies/bands.yaml
+updated: "2026-12-28"
