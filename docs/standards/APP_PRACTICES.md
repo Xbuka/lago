@@ -83,6 +83,7 @@ Every repository and app MUST follow these invariants:
 ### `quilombo` — Platform Infrastructure & Delivery Governance
 - **Apps/Surfaces:** OpenTofu Org-as-Code (`infra/github/`), reusable GitHub Actions workflows (`.github/workflows/`), Bun/TS governance scripts (`validate_adlc.ts`, `status.ts`, `render_pr_artifacts.ts`, `auto_release.ts`, `milestone_release.ts`).
 - **Practices:**
+  - `quilombo` is the sole GitOps orchestrator across all 7 repos (no 8th repo; `ADR-007`): scheduled workflows invoke `tempo` CLIs over sanitized CI evidence (`run_record/1`, Git/PR metrics, redacted Gold) and open GitOps PRs while keeping raw local Bronze strictly off-Git.
   - Pin `mise` tool versions, external GitHub Actions SHAs (Node 24), and internal `Xbuka/quilombo` refs to immutable release tags/SHAs.
   - Scripts must be deterministic, fail-closed, and covered by `bun test`.
   - Lint workflows with `actionlint .github/workflows/*.yml`.

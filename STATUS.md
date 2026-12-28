@@ -12,8 +12,8 @@ _Generated deterministically from Plane 1 (`lago` + sibling ADLC contracts) and 
 | `alpha` | `LAG-M-ALPHA` | `done` | Lago das Verdades — Platform Brain Foundation |
 | `alpha` | `QUI-M-ALPHA` | `done` | Live Artisanal Dogfood, CI/CD & Org-as-Code |
 | `beta` | `LAG-M-BETA` | `done` | Harden Dogfood Learnings (chapeleira, lago wiring & backlog) |
-| `v0.1` | `LAG-M-V0.1` | `active` | Real Evidence, Medallion & Measured Judge (tempo) |
-| `v0.1` | `TEM-M-V0.1` | `active` | Real Evidence, Medallion Gold & Measured Qualitative Judge |
+| `v0.1` | `LAG-M-V0.1` | `done` | Real Evidence, Medallion & Measured Judge (tempo) |
+| `v0.1` | `TEM-M-V0.1` | `done` | Real Evidence, Medallion Gold & Measured Qualitative Judge |
 | `v0.2` | `LAG-M-V0.2` | `planned` | Local Engine ($0), Secrets Port/Adapter & Paired Arena |
 | `v0.3` | `LAG-M-V0.3` | `planned` | Autonomous Agent Control Plane (escarlate) |
 | `v0.4` | `LAG-M-V0.4` | `planned` | Decision Ladder, Intelligence, Bootstrap & Deploy |
@@ -24,12 +24,12 @@ _Generated deterministically from Plane 1 (`lago` + sibling ADLC contracts) and 
 | Repo | Milestones (`done/total`) | Specs (`verified/total`) | Latest Release | Open PRs | Open Issues |
 | --- | --- | --- | --- | ---: | ---: |
 | `capoeira` | 1/1 | 0/0 | `v0.0.1-alpha` | 0 | 0 |
-| `chapeleira` | 2/3 | 7/7 | `v0.0.2-beta` | 0 | 0 |
+| `chapeleira` | 3/3 | 7/7 | `v0.0.2-beta` | 0 | 0 |
 | `escarlate` | 2/2 | 3/3 | `v0.0.2-beta` | 0 | 0 |
-| `lago` | 2/7 | 2/2 | `v0.0.2-beta` | 0 | 0 |
+| `lago` | 3/7 | 2/2 | `v0.0.2-beta` | 0 | 0 |
 | `paje` | 1/1 | 0/0 | `v0.0.1-alpha` | 0 | 0 |
-| `quilombo` | 2/3 | 7/7 | `v0.0.2-beta` | 0 | 0 |
-| `tempo` | 2/3 | 9/9 | `v0.0.2-beta` | 0 | 1 |
+| `quilombo` | 3/3 | 7/7 | `v0.0.2-beta` | 0 | 0 |
+| `tempo` | 3/3 | 9/9 | `v0.0.2-beta` | 0 | 1 |
 
 ## Open Pull Requests
 

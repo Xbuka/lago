@@ -41,7 +41,7 @@ nfr_tradeoffs:
   mitigation: Keep Bronze strictly RO and deterministic checks separate from LLM Judge.
 specs:
   - LAG-S-002
-status: active
+status: done
 related:
   - docs/vision/VISION.md
   - policies/bands.yaml
