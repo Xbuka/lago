@@ -8,6 +8,7 @@ active_repos:
   - capoeira
   - paje
   - quilombo
+  - lago
 title: Local Engine ($0), Secrets Port/Adapter & Paired Arena
 objective: Bring the local inference engine (capoeira) and neutral paired-benchmark arena (paje) into Boiuna to cut marginal attempt cost toward zero and validate gains scientifically.
 depends_on:
@@ -39,8 +40,9 @@ nfr_tradeoffs:
   degrades:
     - Requires local Mac GPU runner availability
   mitigation: Keep OpenAI-compat HTTP endpoint cleanly swappable with cloud providers.
-specs: []
-status: planned
+specs:
+  - LAG-S-003
+status: active
 related:
   - docs/vision/VISION.md
 updated: "2026-12-28"

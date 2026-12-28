@@ -1,0 +1,38 @@
+schema_version: task/1
+id: LAG-T-003-01
+spec: LAG-S-003
+milestone: LAG-M-V0.2
+repo: lago
+title: Activate LAG-M-V0.2, add bench_ab/1 & secrets_config/1 schemas & pin v0.1.0
+objective: Prepare the Plane 1 contract for v0.2 Waves 1-3 by activating LAG-M-V0.2, adding canonical bench_ab/1 and secrets_config/1 schemas, bumping quilombo workflow refs to v0.1.0, and refreshing STATUS.md.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+anchors:
+  - path: docs/milestones/v0.2.yaml
+    symbol: LAG-M-V0.2
+    kind: section
+  - path: schemas/bench_ab.schema.json
+    symbol: bench_ab/1
+    kind: schema
+  - path: schemas/secrets_config.schema.json
+    symbol: secrets_config/1
+    kind: schema
+touch:
+  - docs/milestones/v0.2.yaml
+  - docs/specs/LAG-S-003-v02-schemas-and-gitops-contracts.yaml
+  - docs/tasks/LAG-T-003-01.yaml
+  - schemas/bench_ab.schema.json
+  - schemas/secrets_config.schema.json
+  - .github/workflows/ci.yml
+  - .github/workflows/auto-release.yml
+  - STATUS.md
+tests_frozen: []
+verify_commands:
+  - bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: LAG-M-V0.2 is active, both new schemas pass Draft 2020-12 checks, quilombo refs are pinned to v0.1.0, and STATUS.md lists the v0.2 queue.
+max_diff_lines: 300
+updated: "2026-12-28"
