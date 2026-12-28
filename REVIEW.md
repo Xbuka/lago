@@ -7,7 +7,7 @@ Humans remain accountable for merge approval; automated findings are advisory.
 Run three passes and tag every finding with its pass:
 - **Bugs:** logic errors, broken edge cases, silent regressions, missing fail-closed exits.
 - **Security:** secrets/tokens/PII, local home paths, homelab IPs/hostnames, Bronze RO violations, `unsafe`/`eval`/CORS without `// SAFETY:`, supply chain or workflow permission widening.
-- **Compliance:** diff matches `Contract` (Intent, Spec, ACs, AST anchors, `verify_layers`), `REVIEW.md`, `glossary.yaml` terminology, and repo boundaries (`hugo` open-closed, `paje` zero Python, `tempo` sole Python repo).
+- **Compliance:** diff matches `Contract` (Intent, Spec, ACs, AST anchors, `verify_layers`), `REVIEW.md`, `docs/standards/APP_PRACTICES.md`, `glossary.yaml` terminology, and repo boundaries (`hugo` open-closed, `paje` zero Python, `tempo` sole Python repo).
 
 ## Important vs. Nit
 - **Important:** breaks behavior, weakens a test or Bronze RO guard, leaks sensitive data/paths, violates an ADR/invariant, or misses declared `verify_layers` proof.

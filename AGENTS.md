@@ -8,8 +8,9 @@
 2. `docs/intent.md` — owner intent & non-negotiable invariants
 3. `docs/vision/VISION.md` — 7-repo architecture, CQRS, Playbook adaptations
 4. `docs/vision/LORE.md` — naming & app boundaries (`hugo` has NO self-learning)
-5. `docs/adr/` — resolved decisions & `beta` backlog (`ADR-004` first)
-6. `docs/milestones/<active>.yaml` — global roadmap (`alpha` → `v1.0`); load `docs/glossary.yaml` only for matched terms
+5. `docs/standards/APP_PRACTICES.md` — per-repo & per-app engineering practices (`LAG-STD-001`)
+6. `docs/adr/` — resolved decisions & `beta` backlog (`ADR-004` first)
+7. `docs/milestones/<active>.yaml` — global roadmap (`alpha` → `v1.0`); load `docs/glossary.yaml` only for matched terms
 
 ## Commands
 - Validate contracts (from sibling `quilombo`): `bun scripts/validate_adlc.ts --brain ../lago . ../chapeleira ../escarlate ../tempo ../capoeira ../paje` (expect: `OK validate-adlc: ... passed.`)
