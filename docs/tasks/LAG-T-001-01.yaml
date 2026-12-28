@@ -1,0 +1,40 @@
+schema_version: task/1
+id: LAG-T-001-01
+spec: LAG-S-001
+milestone: LAG-M-ALPHA
+repo: lago
+title: Bootstrap lago docs, glossary.yaml, ADRs, REVIEW.md & bands.yaml
+objective: Populate lago with canonical OKF docs, glossary/1, 4 concise ADRs, REVIEW.md, policies/bands.yaml, sub-1-page AGENTS.md, and alpha ADLC contracts verified by quilombo tooling.
+executor_hint: local
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+anchors:
+  - repo: lago
+    path: docs/glossary.yaml
+    symbol: terms
+    kind: schema
+  - repo: quilombo
+    path: scripts/validate_adlc.ts
+    symbol: validateGlossaryFile
+    kind: function
+touch:
+  - AGENTS.md
+  - REVIEW.md
+  - policies/bands.yaml
+  - docs/intent.md
+  - docs/vision/VISION.md
+  - docs/vision/LORE.md
+  - docs/glossary.yaml
+  - docs/adr/ADR-001-lago-platform-brain-and-cqrs.md
+  - docs/adr/ADR-002-public-org-and-student-pack-boundaries.md
+  - docs/adr/ADR-003-hugo-open-closed-and-legacy-archive.md
+  - docs/adr/ADR-004-alpha-snapshot-and-beta-backlog.md
+tests_frozen: []
+verify_commands:
+  - bun scripts/validate_adlc.ts --brain ../lago . ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: All 7 repos validate cleanly with glossary.yaml, Contract renders with matched terms, and gitleaks reports 0 leaks.
+max_diff_lines: 750
+updated: "2026-12-28"

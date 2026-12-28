@@ -1,0 +1,63 @@
+schema_version: spec/1
+id: LAG-S-001
+repo: lago
+app: brain
+milestone: LAG-M-ALPHA
+title: Platform Brain Foundation, BDD Glossary & Cross-Repo Schema Wiring
+why: Establish lago (Lago das Verdades) as the single Plane 1 source of truth with BDD glossary validation, global REVIEW.md, Control Bands, concise ADRs, and cross-repo AST anchors wired into quilombo's validator and Contract renderer.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on: []
+in_scope:
+  - Canonical OKF Intent, Vision, Lore, 4 ADRs, and sub-1-page AGENTS.md
+  - Schema-validated docs/glossary.yaml (glossary/1)
+  - Global REVIEW.md and policies/bands.yaml
+  - Cross-repo AST anchor support and --brain flag in quilombo validate_adlc.ts and render_pr_artifacts.ts
+out_of_scope:
+  - Deleting existing local docs in sibling repos during alpha
+  - Running tofu apply to create Xbuka/lago on GitHub
+anchors:
+  - repo: lago
+    path: docs/glossary.yaml
+    symbol: terms
+    kind: schema
+  - repo: lago
+    path: AGENTS.md
+    symbol: reading_order
+    kind: file_new
+  - repo: quilombo
+    path: scripts/validate_adlc.ts
+    symbol: validateGlossaryFile
+    kind: function
+  - repo: quilombo
+    path: scripts/render_pr_artifacts.ts
+    symbol: renderContractMarkdown
+    kind: function
+verify_layers:
+  - unit
+  - schema
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: schema
+    statement: glossary.yaml validates against glossary.schema.json with zero duplicate terms, zero line numbers, and zero local home paths
+    oracle: validate_adlc.ts --brain exits 0 across all 7 repos
+    recipe: bun scripts/validate_adlc.ts --brain ../lago . ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+    threshold: "100% pass"
+  - id: AC-2
+    layer: contract
+    statement: render_pr_artifacts.ts --brain injects only matched glossary terms and renders cross-repo repo::path anchors
+    oracle: unit test and real Contract render on lago succeed
+    recipe: bun scripts/render_pr_artifacts.ts --repo ../lago --milestone alpha --brain ../lago --out ../lago/.storage/pr_artifacts/contract.md
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: Zero secrets or local home paths exist in lago
+    oracle: gitleaks and grep report zero hits
+    recipe: gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-001-01
+updated: "2026-12-28"

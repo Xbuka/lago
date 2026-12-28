@@ -1,0 +1,47 @@
+schema_version: milestone/1
+id: LAG-M-ALPHA
+version: alpha
+kind: capacity
+repo: lago
+scope: repo
+parent_milestone: QUI-M-ALPHA
+title: Lago das Verdades — Platform Brain Foundation
+objective: Stand up the dedicated Plane 1 Platform Brain repository (Intent, Vision, Lore, BDD glossary, 4 concise ADRs, REVIEW.md, Control Bands policy, sub-1-page AGENTS.md, and canonical schemas) so any new session boots cleanly from one repo.
+depends_on: []
+in_scope:
+  - Canonical OKF Intent, Vision (with 7 Playbook adaptations), Lore, and 4 ADRs
+  - Schema-validated BDD glossary.yaml (glossary/1) with forbidden aliases
+  - Global REVIEW.md (3 passes, max 5 nits) and policies/bands.yaml (1sigma/2sigma/3sigma)
+  - Sub-1-page AGENTS.md entrypoint with 2-mistake rule
+  - Cross-repo spec example (LAG-S-001) validated by quilombo validate_adlc.ts --brain
+out_of_scope:
+  - Building an MCP server (deferred behind indio CLI-first doctrine)
+  - Creating Xbuka/lago on GitHub before owner runs tofu apply
+  - Migrating existing repo-local specs out of chapeleira/escarlate/tempo during alpha
+exit_criteria:
+  - id: EC-1
+    statement: All lago YAML contracts and glossary.yaml pass validate_adlc.ts --brain across all 7 repos
+    metric: adlc_and_glossary_pass_rate
+    threshold: "100%"
+    proof: bun scripts/validate_adlc.ts --brain ../lago across all 7 repos
+  - id: EC-2
+    statement: Zero secrets or local home paths in lago
+    metric: gitleaks_and_home_path_hits
+    threshold: "== 0"
+    proof: gitleaks detect plus grep check on lago
+nfr_tradeoffs:
+  improves:
+    - Single clean Plane 1 source of truth and instant onboarding for new agent sessions
+    - Zero context bloat via matched-only glossary injection and sub-1-page AGENTS.md
+  degrades:
+    - Requires brain.repo linkage and cross-repo AST anchor repo field
+  mitigation: Validate all 7 repos together in CI via validate_adlc.ts --brain and render_pr_artifacts.ts --brain.
+specs:
+  - LAG-S-001
+status: done
+related:
+  - docs/intent.md
+  - docs/vision/VISION.md
+  - docs/vision/LORE.md
+  - docs/glossary.yaml
+updated: "2026-12-28"
