@@ -1,0 +1,59 @@
+schema_version: spec/1
+id: LAG-S-003
+repo: lago
+app: brain
+milestone: LAG-M-V0.2
+title: Activate LAG-M-V0.2, Add bench_ab/1 & secrets_config/1 Schemas & Bump quilombo Refs to v0.1.0
+why: Establish canonical Draft 2020-12 JSON Schemas for paje paired benchmarking and quilombo secrets run Port/Adapter before Waves 1-3 execute against a single Plane 1 contract.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-002
+in_scope:
+  - Flip docs/milestones/v0.2.yaml status from planned to active
+  - Add schemas/bench_ab.schema.json (bench_ab/1) with fail-closed judge_under_classification guard
+  - Add schemas/secrets_config.schema.json (secrets_config/1) with redact_stdout const true
+  - Bump Xbuka/quilombo workflow refs in ci.yml and auto-release.yml to v0.1.0
+out_of_scope:
+  - Implementing capoeira engine, paje arena, or quilombo secrets/GitOps runtime code (Waves 1-3)
+  - Modifying already-closed v0.1 milestones or schemas
+anchors:
+  - path: docs/milestones/v0.2.yaml
+    symbol: LAG-M-V0.2
+    kind: section
+  - path: schemas/bench_ab.schema.json
+    symbol: bench_ab/1
+    kind: schema
+  - path: schemas/secrets_config.schema.json
+    symbol: secrets_config/1
+    kind: schema
+  - path: .github/workflows/ci.yml
+    symbol: adlc-check
+    kind: section
+verify_layers:
+  - schema
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: schema
+    statement: Both bench_ab.schema.json and secrets_config.schema.json validate under Draft 2020-12 with additionalProperties false and fail-closed conditionals
+    oracle: check_schema plus positive and negative payload assertions exit 0
+    recipe: "uv --project ../tempo run python -c \"import json, pathlib, jsonschema; [jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text())) for p in pathlib.Path('schemas').glob('*.json')]\""
+    threshold: "100% pass"
+  - id: AC-2
+    layer: contract
+    statement: docs/milestones/v0.2.yaml is status active and cross-repo ADLC validation passes across all 7 repos
+    oracle: validate_adlc.ts passes across all 7 repos
+    recipe: bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: Zero secrets, local home paths, or unpinned quilombo workflow refs exist in lago
+    oracle: gitleaks and workflow ref checks return zero violations
+    recipe: gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-003-01
+updated: "2026-12-28"

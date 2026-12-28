@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boiuna.xbuka.dev/schemas/bench_ab.schema.json",
+  "title": "BenchABReport",
+  "description": "Schema for neutral paired A/A noise calibration and A/B keep/discard benchmark reports emitted by paje (bench_ab/1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "mode",
+    "baseline_id",
+    "candidate_id",
+    "min_gain",
+    "aa_noise_bound",
+    "gates_passed",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": { "const": "bench_ab/1" },
+    "generated_at": { "type": "string", "minLength": 1 },
+    "mode": { "type": "string", "enum": ["aa", "ab"] },
+    "baseline_id": { "type": "string", "minLength": 1 },
+    "candidate_id": { "type": "string", "minLength": 1 },
+    "min_gain": { "type": "number", "minimum": 0 },
+    "aa_noise_bound": { "type": "number", "minimum": 0 },
+    "measured_gain": { "type": "number" },
+    "gates_passed": { "type": "integer", "minimum": 0 },
+    "gates_total": { "type": "integer", "minimum": 1 },
+    "decision": { "type": "string", "enum": ["keep", "discard", "inconclusive"] },
+    "judge_under_classification": { "type": "integer", "minimum": 0 },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["judge_under_classification"],
+        "properties": { "judge_under_classification": { "minimum": 1 } }
+      },
+      "then": {
+        "properties": { "decision": { "enum": ["discard", "inconclusive"] } }
+      }
+    }
+  ]
+}
