@@ -47,7 +47,7 @@ nfr_tradeoffs:
     - Short migration step for runtime-referenced local schemas
   mitigation: Track every concrete beta slice as a Plane 2 Issue on Xbuka GitHub Project #1.
 specs: []
-status: planned
+status: done
 related:
   - docs/adr/ADR-004-alpha-snapshot-and-beta-backlog.md
   - STATUS.md
