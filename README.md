@@ -13,5 +13,8 @@ brain:
 ```
 
 - Start here: [`AGENTS.md`](AGENTS.md)
+- Live status & roadmap: [`STATUS.md`](STATUS.md)
+- Plane 2 GitHub Project Board: [Boiuna — ADLC Roadmap & Execution](https://github.com/orgs/Xbuka/projects/1)
+- Global milestones (`alpha` → `v1.0`): `docs/milestones/`
 - Read vs Write: `indio` CLI reads strictly from `main` (optional thin MCP adapter later for shell-less clients); updates arrive strictly via PR validated by JSON Schema.
 - Platform Infra (`OpenTofu`, reusable CI/CD, releases, deploy, secrets) lives separately in `Xbuka/quilombo`.

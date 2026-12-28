@@ -1,0 +1,47 @@
+schema_version: milestone/1
+id: LAG-M-V0.1
+version: v0.1
+kind: improvement
+repo: lago
+scope: global
+active_repos:
+  - tempo
+  - chapeleira
+  - lago
+title: Real Evidence, Medallion & Measured Judge (tempo)
+objective: Turn real run_record/1 and agentsview telemetry into trustworthy Gold datasets establishing cost/defect baselines, scoring guardrail rules, and measuring the qualitative Judge before gating.
+depends_on:
+  - LAG-M-BETA
+in_scope:
+  - mefisto Medallion data contract (Bronze RO -> Silver redacted -> Gold DuckDB/Parquet)
+  - Real baseline calculation for verified_changes per USD and defect recurrence rate
+  - Per-rule guardrail scoring (fire, false_block, cost) feeding back into capi
+  - saci human gold-set evaluation for qualitative Judge (advisory until calibrated)
+  - Zero-cost Git/PR leading & lagging metrics (survival rate, spec rework, first-pass CI, rework cycles)
+  - Optional OTLP export adapter targeting Datadog (Student Pack) without core coupling
+out_of_scope:
+  - Local inference engine or paired benchmark arena migration (starts in v0.2)
+  - Autonomous OTP Agent Control Plane loop (starts in v0.3)
+exit_criteria:
+  - id: EC-1
+    statement: At least 20 real run_record/1 entries ingested into Gold with exact conservation
+    metric: gold_real_run_records
+    threshold: ">= 20"
+    proof: mefisto conservation check report
+  - id: EC-2
+    statement: Human gold-set agreement measured for qualitative Judge before any gating
+    metric: judge_under_classification
+    threshold: "== 0"
+    proof: saci calibration report
+nfr_tradeoffs:
+  improves:
+    - Measured baselines replacing guesswork on cost, quality, and rule friction
+  degrades:
+    - Additional DuckDB/Parquet ETL maintenance
+  mitigation: Keep Bronze strictly RO and deterministic checks separate from LLM Judge.
+specs: []
+status: planned
+related:
+  - docs/vision/VISION.md
+  - policies/bands.yaml
+updated: "2026-12-28"

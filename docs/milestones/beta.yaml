@@ -1,0 +1,54 @@
+schema_version: milestone/1
+id: LAG-M-BETA
+version: beta
+kind: capacity
+repo: lago
+scope: global
+active_repos:
+  - lago
+  - chapeleira
+  - quilombo
+  - tempo
+  - escarlate
+title: Harden Dogfood Learnings (chapeleira, lago wiring & backlog)
+objective: Harden the artisanal harness using real alpha dogfood findings — indio read-from-main (Xbuka/lago), viny AST slicing, capi RED/tests_frozen + OS sandbox hardening, canonical schema deduplication, and env-driven tempo Bronze guards.
+depends_on:
+  - LAG-M-ALPHA
+in_scope:
+  - Full indio CLI reading strictly from main of Xbuka/lago behind a ContractStore Port
+  - Full viny minimal AST slice queries (symbols, signatures, body, callers/blast radius) and design-pattern hints
+  - capi RED-first tests_frozen hook and OS sandbox hardening
+  - Canonical schema deduplication and cleanup of legacy path literals (preserving Bronze RO)
+  - Copilot instructions and optional Copilot Review capture into Review PR Artifact
+  - Owner-managed OpenTofu import/apply of all 8 public Xbuka repos and org Rulesets
+out_of_scope:
+  - Full Medallion ETL and measured Judge calibration (starts in v0.1)
+  - Local inference engine or paired benchmark arena migration (starts in v0.2)
+exit_criteria:
+  - id: EC-1
+    statement: indio reads specs/tasks/glossary strictly from Xbuka/lago main behind a Port/Adapter
+    metric: indio_contract_store_pass
+    threshold: "100%"
+    proof: automated contract test suite against main
+  - id: EC-2
+    statement: Zero legacy hardcoded home paths remain in tempo/evidence.py or chapeleira hook fixtures
+    metric: legacy_home_path_count
+    threshold: "== 0"
+    proof: repo grep plus green Bronze-guard pytest/nextest suites
+  - id: EC-3
+    statement: Daily dogfood passes on at least two real repos with zero critical false-positive blocks
+    metric: dogfood_repos_clean
+    threshold: ">= 2"
+    proof: verify receipts and hook event logs
+nfr_tradeoffs:
+  improves:
+    - Honest verification, AST token economy, and single Plane 1 brain across all repos
+  degrades:
+    - Short migration step for runtime-referenced local schemas
+  mitigation: Track every concrete beta slice as a Plane 2 Issue on Xbuka GitHub Project #1.
+specs: []
+status: planned
+related:
+  - docs/adr/ADR-004-alpha-snapshot-and-beta-backlog.md
+  - STATUS.md
+updated: "2026-12-28"

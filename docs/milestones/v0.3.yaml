@@ -1,0 +1,39 @@
+schema_version: milestone/1
+id: LAG-M-V0.3
+version: v0.3
+kind: improvement
+repo: lago
+scope: global
+active_repos:
+  - escarlate
+  - chapeleira
+  - tempo
+  - capoeira
+title: Autonomous Agent Control Plane (escarlate)
+objective: Complete one real end-to-end autonomous ADLC cycle using hugo and grio with atomic Plane 2 leases, real retries, async escalation, measured Judge, and verified cost.
+depends_on:
+  - LAG-M-V0.2
+in_scope:
+  - Minimal open-closed apps/hugo consuming capoeira and frontier APIs (zero native self-learning)
+  - OTP server projects/grio on local Unix socket (mode 0600) with SQLite WAL event log and OS sandbox
+  - GitHub Plane 2 atomic lease claiming (concurrency lock, owner, branch, TTL)
+  - Real 3-attempt retry loop with escalating feedback and async needs-owner escalation (7-day block rule)
+out_of_scope:
+  - L4 fully unsupervised production merges (remains disabled)
+exit_criteria:
+  - id: EC-1
+    statement: One real autonomous ADLC cycle ends in a human-merged PR with full run_record/1 cost trail
+    metric: autonomous_adlc_cycle_complete
+    threshold: ">= 1"
+    proof: merged PR URL with Option A PR Artifacts and cost receipt
+nfr_tradeoffs:
+  improves:
+    - Parallel fault-tolerant execution with human judgment above the loop
+  degrades:
+    - Operational complexity of OTP supervision and lease expiration
+  mitigation: Keep hugo completely open-closed and isolate retries inside grio with kill switch.
+specs: []
+status: planned
+related:
+  - docs/adr/ADR-003-hugo-open-closed-and-legacy-archive.md
+updated: "2026-12-28"
