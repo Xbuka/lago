@@ -15,16 +15,17 @@ tags: [adr, alpha, beta, backlog, dogfood, status]
 Accepted (2026-12-28)
 
 ## Current Ecosystem Snapshot
-- **Merged on `main` (public, awaiting post-merge `v0.0.1-alpha` tags/releases):**
+- **All 8 repositories in `Xbuka` (`Boiuna`) are `PUBLIC`:** `.github`, `lago`,
+  `quilombo`, `chapeleira`, `escarlate`, `tempo`, `capoeira`, `paje`.
+- **Merged on `main` & released at `v0.0.1-alpha` (6 repos):**
+  - `Xbuka/quilombo` (`PR #1` + `PR #2` adding `lago` `--brain` & `glossary/1` support)
   - `Xbuka/chapeleira` (`PR #3`, squash `ddf5da3`)
   - `Xbuka/escarlate` (`PR #4`, squash `87fe7eb`)
   - `Xbuka/tempo` (`PR #3`, squash `185a5ee`)
-- **Open `feat/alpha` PRs (public):**
-  - `Xbuka/quilombo#1` (includes `QUI-S-001..005`, OpenTofu public defaults, Option A PR Artifacts, auto-release, CI OpenTofu)
-  - `Xbuka/capoeira#1`
-  - `Xbuka/paje#1`
-- **Local-only (awaiting GitHub repo creation / `tofu apply` + PR):**
-  - `lago` (`feat/alpha`, initialized locally with Intent, Vision, Lore, BDD `glossary.yaml`, 4 ADRs, `REVIEW.md`, `policies/bands.yaml`, `AGENTS.md`)
+  - `Xbuka/capoeira` (`PR #1`)
+  - `Xbuka/paje` (`PR #1`)
+- **Platform Brain (`lago`):** `Xbuka/lago` (`PR #1`) closes `LAG-M-ALPHA` and publishes
+  `v0.0.1-alpha` post-merge on `main` as the single Plane 1 source of truth.
 
 ## Verified `beta` Dogfood Backlog
 1. **Legacy path literals (`<home>/.../alti`):** replace hardcoded literals in
@@ -42,3 +43,16 @@ Accepted (2026-12-28)
    on `127.0.0.1:8081` (scheduled for `v0.2`).
 6. **Legacy `escarlate` history:** commit `ae3c8d2` contains 12 reviewed synthetic unit-test
    canary strings (zero real secrets). Optional history note only.
+
+## Next Session Kickoff (`beta` Priorities)
+1. **Wire `lago` into sibling repos:** add `brain.repo: Xbuka/lago` (`ref: main`),
+   sub-1-page `AGENTS.md`, `REVIEW.md` / `.github/copilot-instructions.md` across
+   `chapeleira`, `escarlate`, `tempo`, `capoeira`, and `paje` (plus optional capture of
+   Copilot Code Review into the `Review` PR Artifact).
+2. **Start `beta` in `chapeleira` (`CHA-M-BETA`):** `capi` distributed guardrails +
+   RED/`tests_frozen` hook + OS sandbox hardening; `viny` AST slicing; `caimana` `verify`
+   receipts; `indio` read-from-`main` (`Xbuka/lago`) CLI behind a `ContractStore` Port.
+3. **Clear the `beta` dogfood backlog** (env-driven `TEMPO_PROTECTED_PATHS`, `schemas/`
+   deduplication, `chapeleira` legacy hook fixtures).
+4. **Owner-only OpenTofu automation:** configure `TOFU_GITHUB_TOKEN` in `Xbuka/quilombo`
+   so `tofu.yml` imports and manages all 8 `Xbuka` repos & Rulesets declaratively.

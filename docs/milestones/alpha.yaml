@@ -38,7 +38,7 @@ nfr_tradeoffs:
   mitigation: Validate all 7 repos together in CI via validate_adlc.ts --brain and render_pr_artifacts.ts --brain.
 specs:
   - LAG-S-001
-status: active
+status: done
 related:
   - docs/intent.md
   - docs/vision/VISION.md

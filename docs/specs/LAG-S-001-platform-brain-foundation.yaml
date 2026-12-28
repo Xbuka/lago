@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-ALPHA
 title: Platform Brain Foundation, BDD Glossary & Cross-Repo Schema Wiring
 why: Establish lago (Lago das Verdades) as the single Plane 1 source of truth with BDD glossary validation, global REVIEW.md, Control Bands, concise ADRs, and cross-repo AST anchors wired into quilombo's validator and Contract renderer.
-delivery: draft
+delivery: verified
 risk_class: low
 owner_only: false
 depends_on: []
