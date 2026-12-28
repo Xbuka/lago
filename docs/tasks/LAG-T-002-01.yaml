@@ -1,0 +1,38 @@
+schema_version: task/1
+id: LAG-T-002-01
+spec: LAG-S-002
+milestone: LAG-M-V0.1
+repo: lago
+title: Activate LAG-M-V0.1, add canonical v0.1 schemas, ADR-005 & refresh STATUS.md
+objective: Flip LAG-M-V0.1 to active, author Draft 2020-12 rule_scores/1 and judge_calibration/1 schemas with fail-closed invariants, write ADR-005 documenting the beta snapshot and v0.1 DAG, and refresh STATUS.md deterministically.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+anchors:
+  - path: schemas/rule_scores.schema.json
+    symbol: rule_scores/1
+    kind: schema
+  - path: schemas/judge_calibration.schema.json
+    symbol: judge_calibration/1
+    kind: schema
+  - path: docs/adr/ADR-005-beta-snapshot-and-v0.1-backlog.md
+    symbol: LAG-ADR-005
+    kind: file_new
+touch:
+  - docs/milestones/v0.1.yaml
+  - docs/specs/LAG-S-002-v01-schemas-and-adr005.yaml
+  - docs/tasks/LAG-T-002-01.yaml
+  - schemas/rule_scores.schema.json
+  - schemas/judge_calibration.schema.json
+  - docs/adr/ADR-005-beta-snapshot-and-v0.1-backlog.md
+  - STATUS.md
+tests_frozen: []
+verify_commands:
+  - "uv --project ../tempo run python -c \"import json, pathlib, jsonschema; [jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text())) for p in pathlib.Path('schemas').glob('*.json')]\""
+  - bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: Both schemas pass Draft 2020-12 positive/negative validation, all 7 repos pass validate_adlc, STATUS.md refreshes cleanly, and gitleaks reports zero leaks.
+max_diff_lines: 350
+updated: "2026-12-28"

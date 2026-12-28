@@ -39,8 +39,9 @@ nfr_tradeoffs:
   degrades:
     - Additional DuckDB/Parquet ETL maintenance
   mitigation: Keep Bronze strictly RO and deterministic checks separate from LLM Judge.
-specs: []
-status: planned
+specs:
+  - LAG-S-002
+status: active
 related:
   - docs/vision/VISION.md
   - policies/bands.yaml
