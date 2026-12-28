@@ -1,0 +1,52 @@
+# Deterministic Control Bands (Western Electric rules — zero LLM detection).
+# Adapted from Stage 6 of Anthropic's AI-Native SDLC Playbook.
+# Every 3sigma incident fixed must add a permanent regression case to saci/paje.
+
+schema_version: bands/1
+owner_repo: lago
+enforcement_repo: tempo
+updated: "2026-12-28"
+
+rules:
+  detection: deterministic_only
+  baseline_window: rolling_30d
+  method: western_electric
+  incident_to_eval_required: true
+
+metrics:
+  - name: ci_test_failure_rate
+    description: Fraction of PR CI runs failing on first attempt across Boiuna repos.
+    tiers:
+      1sigma:
+        action: log
+      2sigma:
+        action: diagnose_readonly
+        tools: ["read", "grep", "gh_run_view"]
+      3sigma:
+        action: propose
+        routes: ["open_intent_pr", "quarantine_flaky_test_pr"]
+
+  - name: defect_recurrence_rate
+    description: North-star rate of recurring defect signatures detected in traces.
+    tiers:
+      1sigma:
+        action: log
+      2sigma:
+        action: diagnose_readonly
+        tools: ["read", "mefisto_query"]
+      3sigma:
+        action: propose
+        routes: ["open_intent_pr", "add_saci_regression_eval"]
+
+  - name: post_deploy_5xx_rate
+    description: HTTP 5xx error ratio on deployed services after release.
+    tiers:
+      1sigma:
+        action: log
+      2sigma:
+        action: diagnose_readonly
+        tools: ["otel_query", "diff_since_release"]
+      3sigma:
+        action: propose
+        routes: ["runbook:rollback-deploy", "open_intent_pr"]
+        requires_rehearsed_staging_rollback: true

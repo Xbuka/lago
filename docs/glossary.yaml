@@ -1,0 +1,101 @@
+schema_version: glossary/1
+repo: lago
+updated: "2026-12-28"
+terms:
+  - term: ADLC
+    definition: Agentic Development Lifecycle spanning intent, spec, code, tests/verify, CI/CD, infra/deploy, observability, and learning/autoresearch.
+    owner_repo: lago
+    aliases_forbidden:
+      - prompt-only workflow
+      - vibe coding pipeline
+    example: Every ADLC contract is validated against Plane 1 JSON Schemas.
+  - term: ACP
+    definition: Agent Control Plane governing execution, policy, state, retries, async escalation, graduated autonomy, and telemetry across agents.
+    owner_repo: escarlate
+    aliases_forbidden:
+      - generic orchestrator
+      - wrapper script
+    example: escarlate/grio implements the OTP ACP over hugo.
+  - term: lago
+    definition: Boiuna Platform Brain (Lago das Verdades) holding canonical Plane 1 Intent, Vision, Lore, ADRs, BDD glossary, schemas, policies, and cross-repo specs.
+    owner_repo: lago
+    aliases_forbidden:
+      - docs dump
+      - wiki folder
+    example: Code repos declare brain.repo Xbuka/lago to query contracts.
+  - term: quilombo
+    definition: Boiuna Platform Infra repository owning OpenTofu Org-as-Code, reusable CI/CD workflows, PR Artifact/Release scripts, Secrets Port/Adapter, and Deploy.
+    owner_repo: quilombo
+    aliases_forbidden:
+      - monolith infra repo
+  - term: chapeleira
+    definition: Deterministic engineering floor repository (Rust core + thin Bun/TS adapters) containing capi, viny, caimana, and indio.
+    owner_repo: chapeleira
+    aliases_forbidden:
+      - hook bucket
+  - term: escarlate
+    definition: Elixir/OTP repository housing grio (ACP) and hugo (minimal open-closed agent runtime with zero native self-learning).
+    owner_repo: escarlate
+  - term: tempo
+    definition: Sole Python repository housing mefisto (Medallion ETL), saci (verifiers/measured Judge), and palavras (SLMs, Laya, classifiers, RAG).
+    owner_repo: tempo
+    aliases_forbidden:
+      - benchmark repo
+  - term: capoeira
+    definition: Local inference engine repository (Rust + Metal/CUDA) exposing an OpenAI-compatible HTTP/SSE server at zero marginal cost per attempt.
+    owner_repo: capoeira
+  - term: paje
+    definition: Neutral benchmark arena and paired autoresearch repository built with Bun/TS and mise (zero Python).
+    owner_repo: paje
+  - term: hugo
+    definition: Minimal open-closed Elixir agent runtime inside escarlate with zero coupling to chapeleira/grio and zero native self-learning or autoresearch.
+    owner_repo: escarlate
+    aliases_forbidden:
+      - self-learning agent core
+  - term: grio
+    definition: Elixir/OTP Agent Control Plane (ACP) inside escarlate managing ADLC execution, event log, sandbox, retries, and async escalation.
+    owner_repo: escarlate
+  - term: indio
+    definition: Deterministic docs/specs query CLI inside chapeleira that reads strictly from main of the configured brain repo behind a Port/Adapter.
+    owner_repo: chapeleira
+    aliases_forbidden:
+      - direct raw doc reader
+  - term: capi
+    definition: Distributed guardrails module inside chapeleira combining agent native configs, git hooks, fixed security floor, and configurable diff ratchets.
+    owner_repo: chapeleira
+  - term: viny
+    definition: AST/symbol intelligence and deterministic design-hint module inside chapeleira minimizing context token usage.
+    owner_repo: chapeleira
+  - term: caimana
+    definition: Cross-stack verification gate inside chapeleira emitting blake3 receipts, run_record/1 entries, and counterfactual verdicts.
+    owner_repo: chapeleira
+  - term: Bronze RO
+    definition: Strictly read-only raw source layer (sessions, traces, external corpora) that no agent or ETL job may mutate or weaken.
+    owner_repo: tempo
+    aliases_forbidden:
+      - mutable staging
+  - term: AST Anchor
+    definition: Line-number-free structural reference formatted as repo?, path, symbol, kind, and optional ast_hash, enforced fail-closed by JSON Schema.
+    owner_repo: lago
+    aliases_forbidden:
+      - file:line reference
+      - line number pin
+  - term: run_record/1
+    definition: Append-only task execution record keyed by UUID capturing repo, SHA, real cost, latency, cache_mode, acceptance hash, verdict, and parent_record_id.
+    owner_repo: chapeleira
+  - term: Counterfactual
+    definition: Comparison of current acceptance outcome against a baseline run_record/1 emitting IMPROVED, REGRESSED, UNCHANGED, or CHANGED.
+    owner_repo: chapeleira
+    aliases_forbidden:
+      - 100% replay
+  - term: Decision Ladder
+    definition: Cost-ordered intelligence hierarchy from deterministic checks to local SLMs/Laya to calibrated Judge to frontier LLM last.
+    owner_repo: tempo
+  - term: Option A PR Artifacts
+    definition: GitHub PR Artifacts contract consisting of PR-level Contract (deterministic Intent+Spec+Task+ACs), mandatory HEAD-pinned Proof, Review, Decisions, and optional Bench A-B.
+    owner_repo: quilombo
+    aliases_forbidden:
+      - giant PR description
+  - term: Control Bands
+    definition: Deterministic Western Electric 1sigma/2sigma/3sigma anomaly detection tiers defined in policies/bands.yaml triggering log, read-only diagnosis, or gated PR/rollback.
+    owner_repo: lago

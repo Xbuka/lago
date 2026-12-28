@@ -1,0 +1,10 @@
+# lago — Boiuna Platform Brain (Lago das Verdades)
+# mise task runner.
+
+[tools]
+bun = "1.5.0"
+gitleaks = "8.28.0"
+
+[tasks.secret-scan]
+description = "Scan repository working tree for secrets with gitleaks"
+run = "gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact"
