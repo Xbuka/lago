@@ -1,0 +1,60 @@
+name: auto-release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/milestones/**"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build bundles without tagging or publishing"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: auto-milestone-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout lago
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: lago
+      - name: Checkout quilombo release engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/quilombo
+          ref: c42e4207133b1e46c67dd1b2b32f295799de793c # v0.0.2-beta
+          path: quilombo
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            schemas
+            mise.toml
+      - name: Setup bun
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          working_directory: quilombo
+          install_args: bun
+      - name: Detect done untagged milestones and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            bun quilombo/scripts/auto_release.ts --repo lago --dry-run
+          else
+            bun quilombo/scripts/auto_release.ts --repo lago --publish
+          fi
