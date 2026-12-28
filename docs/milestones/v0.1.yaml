@@ -16,9 +16,9 @@ in_scope:
   - mefisto Medallion data contract (Bronze RO -> Silver redacted -> Gold DuckDB/Parquet)
   - Real baseline calculation for verified_changes per USD and defect recurrence rate
   - Per-rule guardrail scoring (fire, false_block, cost) feeding back into capi
-  - saci human gold-set evaluation for qualitative Judge (advisory until calibrated)
+  - saci human gold-set evaluation with single-page GOLD_REVIEW.md review sheet and Gemini Decisions API calibrated Judge (advisory until calibrated; zero Ollama)
   - Zero-cost Git/PR leading & lagging metrics (survival rate, spec rework, first-pass CI, rework cycles)
-  - Optional OTLP export adapter targeting Datadog (Student Pack) without core coupling
+  - Vendor-neutral OpenTelemetry OTLP/HTTP export adapter (Datadog Student Pack strictly optional, zero core coupling)
 out_of_scope:
   - Local inference engine or paired benchmark arena migration (starts in v0.2)
   - Autonomous OTP Agent Control Plane loop (starts in v0.3)
