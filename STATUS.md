@@ -25,14 +25,16 @@ _Generated deterministically from Plane 1 (`lago` + sibling ADLC contracts) and 
 | `capoeira` | 1/1 | 0/0 | `v0.0.1-alpha` | 0 | 0 |
 | `chapeleira` | 2/2 | 6/6 | `v0.0.2-beta` | 0 | 0 |
 | `escarlate` | 2/2 | 3/3 | `v0.0.2-beta` | 0 | 0 |
-| `lago` | 2/7 | 1/1 | `v0.0.1-alpha` | 0 | 0 |
+| `lago` | 2/7 | 1/1 | `v0.0.1-alpha` | 1 | 0 |
 | `paje` | 1/1 | 0/0 | `v0.0.1-alpha` | 0 | 0 |
-| `quilombo` | 2/2 | 6/6 | `v0.0.1-alpha` | 0 | 0 |
+| `quilombo` | 2/2 | 6/6 | `v0.0.2-beta` | 0 | 0 |
 | `tempo` | 2/2 | 3/3 | `v0.0.2-beta` | 0 | 0 |
 
 ## Open Pull Requests
 
-_No open Pull Requests._
+| Repo | PR | Title |
+| --- | --- | --- |
+| `lago` | [#4](https://github.com/Xbuka/lago/pull/4) | chore(beta): mark LAG-M-BETA done and refresh STATUS.md |
 
 ## Plane 2 Queue (Open Issues)
 
