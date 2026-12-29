@@ -58,6 +58,7 @@ GitHub Project Board: https://github.com/orgs/Xbuka/projects/1 (`Release: v0.4`,
 - First service: a minimal bootstrap-generated HTTP service (`/healthz`, `/version`, OTel). `indio/status` is not the first service.
 - Container first: OCI image on GHCR, local Docker Compose as swap-test target, rollback by previous `image_digest`, no cloud account (22a).
 - Live target: one container PaaS, Render or Fly.io (not Cloudflare Workers). **Owner Gate:** 22b starts only after the owner confirms the account.
+  - **Superseded by `ADR-010` (2026-12-29):** the live target is Google Cloud Run. The line above is kept as history; the Owner Gate still applies.
 - Only a `deploy_smoke_receipt/1` with `receipt_status: ec2_pass` is `EC-2` proof. It requires a live environment, smoke, swap test, rollback and onboarding under 15 minutes.
 
 ### 2. `run_record/1` and Metrics 3–4

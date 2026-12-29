@@ -1,0 +1,28 @@
+schema_version: task/1
+id: LAG-T-007-01
+spec: LAG-S-007
+milestone: LAG-M-V0.4
+repo: lago
+title: Record the Cloud Run live target in ADR-010
+objective: Author ADR-010, mark the replaced line in ADR-009 and update the v0.4 milestone references.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: docs/adr/ADR-010-ec2-live-target-cloud-run.md
+    symbol: LAG-ADR-010
+    kind: section
+touch:
+  - docs/adr/ADR-010-ec2-live-target-cloud-run.md
+  - docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
+  - docs/milestones/v0.4.yaml
+  - docs/specs/LAG-S-007-ec2-live-target-cloud-run.yaml
+  - docs/tasks/LAG-T-007-01.yaml
+tests_frozen: []
+verify_commands:
+  - bun ../quilombo/scripts/validate_adlc.ts .
+  - mise run secret-scan
+done_when: ADR-010 is accepted, ADR-009 points to it and contract validation passes.
+max_diff_lines: 200
+updated: "2026-12-29"

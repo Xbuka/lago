@@ -1,0 +1,45 @@
+schema_version: spec/1
+id: LAG-S-007
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Move the EC-2 live target to Cloud Run behind a swappable Deploy Adapter
+why: The owner wants a test deploy with no initial cost and an easy change of provider, recorded as an auditable example.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-005
+in_scope:
+  - Add ADR-010 superseding the live target in ADR-009 decision 1
+  - Keep the previous choice readable in ADR-009 and point it to ADR-010
+  - Point the v0.4 milestone to ADR-010
+out_of_scope:
+  - Implementing the Deploy Port or the Cloud Run adapter (QUI-S-011)
+  - Creating any Google Cloud project, billing account or credential
+anchors:
+  - path: docs/adr/ADR-010-ec2-live-target-cloud-run.md
+    symbol: LAG-ADR-010
+    kind: section
+  - path: docs/milestones/v0.4.yaml
+    symbol: LAG-M-V0.4
+    kind: section
+verify_layers:
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: contract
+    statement: ADLC contracts validate with ADR-010, LAG-S-007 and LAG-T-007-01 in place
+    oracle: validate_adlc.ts exits 0
+    recipe: bun ../quilombo/scripts/validate_adlc.ts .
+    threshold: "0 errors"
+  - id: AC-2
+    layer: security
+    statement: No secret, account identifier or local path is added
+    oracle: gitleaks returns zero findings
+    recipe: mise run secret-scan
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-007-01
+updated: "2026-12-29"
