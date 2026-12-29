@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Move the EC-2 live target to Cloud Run behind a swappable Deploy Adapter
 why: The owner wants a test deploy with no initial cost and an easy change of provider, recorded as an auditable example.
-delivery: implemented-unverified
+delivery: verified
 risk_class: low
 owner_only: false
 depends_on:
