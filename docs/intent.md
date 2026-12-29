@@ -13,7 +13,7 @@ related:
   - docs/glossary.yaml
   - docs/adr/ADR-001-lago-platform-brain-and-cqrs.md
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Global Intent — Boiuna (`Xbuka`)
@@ -36,10 +36,17 @@ changes per dollar without sacrificing quality**.
 
 1. **Defect recurrence rate** drops and stays below the calibrated project threshold.
 2. **Verified changes per dollar (`verified_changes / USD`)** rises against a real baseline.
+3. **Owner interventions per verified change** falls: every time the work needs the owner
+   (question, approval, unblock, rework request) counts once.
+4. **Quota per verified change** falls: on flat-rate subscription plans, where the dollar
+   cost of one run says little, track the tokens or plan quota a verified change consumes.
+
+Metrics 3 and 4 are not instrumented yet; until each has a measured baseline it is reported
+as missing, never assumed.
 
 Capacity milestones (`alpha`, `beta`) build the instruments; starting at `v0.1`, changes
 to process, harness, models, or engines must prove measurable improvement without
-regressing either metric.
+regressing any measured metric.
 
 ## 3. Governance — 3-Plane CQRS & `lago` Brain
 
