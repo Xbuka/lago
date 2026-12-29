@@ -72,6 +72,8 @@ jobs:
         with:
           install_args: bun
       - name: Validate schemas and fixtures
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run test
 
   actionlint:
