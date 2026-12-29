@@ -1,0 +1,43 @@
+schema_version: task/1
+id: LAG-T-004-01
+spec: LAG-S-004
+milestone: LAG-M-V0.3
+repo: lago
+title: Activate LAG-M-V0.3, add plane2_lease/1 & escalation_packet/1 schemas & pin v0.2.0
+objective: Prepare the Plane 1 contract for v0.3 Waves 1-4 by activating LAG-M-V0.3, adding canonical plane2_lease/1 and escalation_packet/1 schemas, recording ADR-008, bumping quilombo workflow refs to v0.2.0, and refreshing STATUS.md.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+anchors:
+  - path: docs/milestones/v0.3.yaml
+    symbol: LAG-M-V0.3
+    kind: section
+  - path: schemas/plane2_lease.schema.json
+    symbol: plane2_lease/1
+    kind: schema
+  - path: schemas/escalation_packet.schema.json
+    symbol: escalation_packet/1
+    kind: schema
+  - path: docs/adr/ADR-008-v02-snapshot-and-v03-acp-backlog.md
+    symbol: LAG-ADR-008
+    kind: section
+touch:
+  - docs/milestones/v0.3.yaml
+  - docs/adr/ADR-008-v02-snapshot-and-v03-acp-backlog.md
+  - docs/specs/LAG-S-004-v03-schemas-and-acp-contracts.yaml
+  - docs/tasks/LAG-T-004-01.yaml
+  - schemas/plane2_lease.schema.json
+  - schemas/escalation_packet.schema.json
+  - .github/workflows/ci.yml
+  - .github/workflows/auto-release.yml
+  - STATUS.md
+tests_frozen: []
+verify_commands:
+  - mise x bun@1.5.0 -- bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+  - mise x actionlint@1.7.12 -- actionlint .github/workflows/*.yml
+  - mise x gitleaks@8.28.0 -- gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: LAG-M-V0.3 is active, both new schemas pass Draft 2020-12 checks, quilombo refs are pinned to v0.2.0, and STATUS.md lists the v0.3 queue.
+max_diff_lines: 450
+updated: "2026-12-29"

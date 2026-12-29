@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boiuna.xbuka.local/schemas/plane2_lease.schema.json",
+  "title": "Plane2Lease (plane2_lease/1)",
+  "description": "Atomic GitHub Plane 2 task lease contract enforcing concurrency lock, owner, branch, TTL, and W3C trace propagation. Fails closed when a claimed lease omits lock metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repo",
+    "issue_number",
+    "state",
+    "owner",
+    "branch",
+    "ttl_s",
+    "acquired_at",
+    "heartbeat_at",
+    "expires_at",
+    "attempt",
+    "concurrency_token",
+    "traceparent"
+  ],
+  "properties": {
+    "schema_version": { "const": "plane2_lease/1" },
+    "repo": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "issue_number": { "type": "integer", "minimum": 1 },
+    "state": {
+      "type": "string",
+      "enum": ["ready", "claimed", "released", "expired", "blocked"]
+    },
+    "owner": { "type": ["string", "null"] },
+    "branch": { "type": ["string", "null"] },
+    "ttl_s": { "type": "integer", "minimum": 60, "maximum": 86400 },
+    "acquired_at": { "type": ["string", "null"], "format": "date-time" },
+    "heartbeat_at": { "type": ["string", "null"], "format": "date-time" },
+    "expires_at": { "type": ["string", "null"], "format": "date-time" },
+    "attempt": { "type": "integer", "minimum": 0 },
+    "concurrency_token": { "type": ["string", "null"] },
+    "traceparent": {
+      "type": ["string", "null"],
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    }
+  },
+  "if": {
+    "properties": { "state": { "const": "claimed" } },
+    "required": ["state"]
+  },
+  "then": {
+    "properties": {
+      "owner": { "type": "string", "minLength": 1 },
+      "branch": { "type": "string", "minLength": 1 },
+      "acquired_at": { "type": "string", "format": "date-time" },
+      "expires_at": { "type": "string", "format": "date-time" },
+      "concurrency_token": { "type": "string", "minLength": 1 },
+      "attempt": { "type": "integer", "minimum": 1 }
+    }
+  }
+}

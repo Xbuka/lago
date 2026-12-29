@@ -1,0 +1,65 @@
+schema_version: spec/1
+id: LAG-S-004
+repo: lago
+app: brain
+milestone: LAG-M-V0.3
+title: Activate LAG-M-V0.3, Add plane2_lease/1 & escalation_packet/1 Schemas & Pin quilombo v0.2.0
+why: Establish canonical Draft 2020-12 JSON Schemas for atomic Plane 2 lease claiming and async needs-owner escalations before escarlate Waves 1-4 implement them against a single Plane 1 contract.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-003
+in_scope:
+  - Flip docs/milestones/v0.3.yaml status from planned to active
+  - Add schemas/plane2_lease.schema.json (plane2_lease/1) with fail-closed claimed lease conditional
+  - Add schemas/escalation_packet.schema.json (escalation_packet/1) with needs-owner and 7-day block rule conditionals
+  - Add docs/adr/ADR-008-v02-snapshot-and-v03-acp-backlog.md recording post-v0.2.0 baseline and 5-wave DAG
+  - Bump Xbuka/quilombo workflow refs in ci.yml and auto-release.yml to v0.2.0
+  - Refresh STATUS.md deterministically via quilombo status script
+out_of_scope:
+  - Implementing hugo or grio runtime code (escarlate Waves 1-4)
+  - Enabling L4 unsupervised production merges
+anchors:
+  - path: docs/milestones/v0.3.yaml
+    symbol: LAG-M-V0.3
+    kind: section
+  - path: schemas/plane2_lease.schema.json
+    symbol: plane2_lease/1
+    kind: schema
+  - path: schemas/escalation_packet.schema.json
+    symbol: escalation_packet/1
+    kind: schema
+  - path: docs/adr/ADR-008-v02-snapshot-and-v03-acp-backlog.md
+    symbol: LAG-ADR-008
+    kind: section
+  - path: .github/workflows/ci.yml
+    symbol: adlc-check
+    kind: section
+verify_layers:
+  - schema
+  - contract
+  - security
+  - ci
+acs:
+  - id: AC-1
+    layer: schema
+    statement: Both plane2_lease.schema.json and escalation_packet.schema.json validate under Draft 2020-12 with additionalProperties false and fail-closed conditionals
+    oracle: check_schema plus positive and negative payload assertions exit 0
+    recipe: "uv --project ../tempo run python -c \"import json, pathlib, jsonschema; [jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text())) for p in pathlib.Path('schemas').glob('*.json')]\""
+    threshold: "100% pass"
+  - id: AC-2
+    layer: contract
+    statement: docs/milestones/v0.3.yaml is status active and cross-repo ADLC validation passes across all 7 repos
+    oracle: validate_adlc.ts passes across all 7 repos
+    recipe: mise x bun@1.5.0 -- bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: Zero secrets, local home paths, or workflow lint errors exist and quilombo refs are pinned to v0.2.0
+    oracle: actionlint and gitleaks return zero violations
+    recipe: mise x gitleaks@8.28.0 -- gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-004-01
+updated: "2026-12-29"

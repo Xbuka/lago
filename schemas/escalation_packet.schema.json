@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boiuna.xbuka.local/schemas/escalation_packet.schema.json",
+  "title": "EscalationPacket (escalation_packet/1)",
+  "description": "Asynchronous needs-owner escalation packet with 7-day unanswered block rule and fail-closed state transitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "escalation_id",
+    "task_id",
+    "label",
+    "status",
+    "question",
+    "options",
+    "recommendation",
+    "summary",
+    "spec_links",
+    "task_links",
+    "evidence_hashes",
+    "diff_refs",
+    "paths_tried",
+    "risk",
+    "rollback",
+    "opened_at",
+    "deadline",
+    "block_after_days"
+  ],
+  "properties": {
+    "schema_version": { "const": "escalation_packet/1" },
+    "escalation_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "label": { "const": "needs-owner" },
+    "status": {
+      "type": "string",
+      "enum": ["open", "answered_resume", "answered_close", "blocked"]
+    },
+    "question": { "type": "string", "minLength": 1 },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "recommendation": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "spec_links": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        ]
+      }
+    },
+    "task_links": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidence_hashes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "diff_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "paths_tried": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "risk": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "rollback": { "type": "string", "minLength": 1 },
+    "opened_at": { "type": "string", "format": "date-time" },
+    "deadline": { "type": "string", "format": "date-time" },
+    "block_after_days": { "const": 7 },
+    "answered_at": { "type": ["string", "null"], "format": "date-time" },
+    "answered_by": { "type": ["string", "null"] },
+    "blocked_at": { "type": ["string", "null"], "format": "date-time" },
+    "traceparent": {
+      "type": ["string", "null"],
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "blocked" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["blocked_at"],
+        "properties": {
+          "blocked_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "enum": ["answered_resume", "answered_close"] }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["answered_at", "answered_by"],
+        "properties": {
+          "answered_at": { "type": "string", "format": "date-time" },
+          "answered_by": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  ]
+}
