@@ -42,7 +42,7 @@ nfr_tradeoffs:
   mitigation: Keep OpenAI-compat HTTP endpoint cleanly swappable with cloud providers.
 specs:
   - LAG-S-003
-status: active
+status: done
 related:
   - docs/vision/VISION.md
 updated: "2026-12-28"
