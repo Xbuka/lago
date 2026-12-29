@@ -41,7 +41,7 @@ nfr_tradeoffs:
     - Lower cost per verified change, measurable owner-intervention/quota efficiency, and repeatable consulting onboarding
   degrades:
     - Additional model/pack calibration and deployment rollback lifecycle
-  mitigation: Fallback deterministically whenever classifier confidence drops below threshold, keep Deploy Adapter portable, and require owner sign-off on ADR-009 open decisions.
+  mitigation: Fallback deterministically whenever classifier confidence drops below threshold, keep Deploy Adapter portable, and keep the live PaaS deploy behind an Owner Gate (ADR-009).
 specs:
   - LAG-S-005
 status: active

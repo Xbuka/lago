@@ -1,0 +1,28 @@
+{
+  "schema_version": "run_record/1",
+  "record_id": "run-abcdef1-1",
+  "repo": "lago",
+  "sha": "abcdef1",
+  "workflow": "local",
+  "attempt": 1,
+  "agent": "a",
+  "provider": "none",
+  "model": "none",
+  "started_at": null,
+  "finished_at": null,
+  "cost": {
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": 0,
+    "quota_units": null,
+    "quota_kind": null
+  },
+  "acceptance": {
+    "command": "true",
+    "exit_code": 0,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "verdict": "pass",
+  "artifacts": [],
+  "owner_interventions": null
+}

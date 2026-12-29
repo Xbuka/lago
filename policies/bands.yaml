@@ -5,7 +5,7 @@
 schema_version: bands/1
 owner_repo: lago
 enforcement_repo: tempo
-updated: "2026-12-28"
+updated: "2026-12-29"
 
 rules:
   detection: deterministic_only
@@ -50,3 +50,27 @@ metrics:
         action: propose
         routes: ["runbook:rollback-deploy", "open_intent_pr"]
         requires_rehearsed_staging_rollback: true
+
+  - name: owner_interventions_per_verified_change
+    description: Intent Metric 3; only rises are incidents. Null when unmeasured.
+    tiers:
+      1sigma:
+        action: log
+      2sigma:
+        action: diagnose_readonly
+        tools: ["read", "grep"]
+      3sigma:
+        action: propose
+        routes: ["open_intent_pr"]
+
+  - name: quota_per_verified_change
+    description: Intent Metric 4, per quota_kind; only rises are incidents. Null when unmeasured.
+    tiers:
+      1sigma:
+        action: log
+      2sigma:
+        action: diagnose_readonly
+        tools: ["read", "grep"]
+      3sigma:
+        action: propose
+        routes: ["open_intent_pr"]

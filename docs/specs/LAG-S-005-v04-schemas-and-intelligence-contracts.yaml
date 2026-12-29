@@ -3,9 +3,9 @@ id: LAG-S-005
 repo: lago
 app: brain
 milestone: LAG-M-V0.4
-title: Activate LAG-M-V0.4, Propose ADR-009 & Add v0.4 Intelligence/Deploy Schemas
+title: Activate LAG-M-V0.4, Accept ADR-009 & Add v0.4 Intelligence/Deploy Schemas
 why: Establish canonical Draft 2020-12 JSON Schemas for Decision Ladder routing, Western Electric Control Bands enforcement, doc-grounded knowledge packs, portable deploy smoke receipts, and Intent Metrics 3 and 4 before Waves 1-4 begin dogfood execution with Claude.
-delivery: implemented-unverified
+delivery: verified
 risk_class: low
 owner_only: false
 depends_on:
@@ -13,12 +13,13 @@ depends_on:
 in_scope:
   - Flip docs/milestones/v0.4.yaml status from planned to active and add Intent Metrics 3-4 plus capoeira preset
   - Add routing_decision/1, control_band_event/1, knowledge_pack/1, and deploy_smoke_receipt/1 Draft 2020-12 schemas
-  - Extend run_record/1 backward-compatibly with optional nullable owner_interventions and cost.quota_units
-  - Add ADR-009 (status proposed) documenting post-v0.3.0 baseline, 10-issue 5-wave DAG, and 5 open architecture decisions
+  - Extend run_record/1 backward-compatibly with optional nullable owner_interventions, cost.quota_units and cost.quota_kind
+  - Add ADR-009 (status accepted) documenting post-v0.3.0 baseline, 13-issue 5-wave DAG, and 5 accepted architecture decisions
+  - Add positive and negative schema fixtures, schema-check and actionlint CI jobs, and align policies/bands.yaml with control_band_event.metric
   - Refresh STATUS.md deterministically via quilombo status script
 out_of_scope:
   - Implementing tempo, capoeira, chapeleira, quilombo, or paje code (Waves 1-4)
-  - Locking the EC-2 deploy target before Claude and owner complete Wave 0 review
+  - Choosing the cloud PaaS account for the live EC-2 deploy (Owner Gate)
   - Enabling L4 unsupervised production merges
 anchors:
   - path: docs/milestones/v0.4.yaml
@@ -52,7 +53,7 @@ acs:
     layer: schema
     statement: All 4 new schemas and updated run_record/1 validate under Draft 2020-12 with fail-closed conditionals and backward compatibility for all existing run_record/1 files
     oracle: check_schema plus positive and negative payload assertions exit 0
-    recipe: "uv --project ../tempo run python -c \"import json, pathlib, jsonschema; [jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text())) for p in pathlib.Path('schemas').glob('*.json')]\""
+    recipe: mise run test
     threshold: "100% pass"
   - id: AC-2
     layer: contract
@@ -64,8 +65,8 @@ acs:
     layer: security
     statement: Zero secrets, local home paths, line-number anchors, or workflow lint errors exist
     oracle: actionlint and gitleaks return zero violations
-    recipe: mise x gitleaks@8.28.0 -- gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
-    threshold: "0 leaks"
+    recipe: mise x actionlint@1.7.12 -- actionlint .github/workflows/*.yml && mise x gitleaks@8.28.0 -- gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+    threshold: "0 leaks and 0 lint errors"
 tasks:
   - LAG-T-005-01
   - LAG-T-005-02

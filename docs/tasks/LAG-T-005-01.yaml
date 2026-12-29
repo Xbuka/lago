@@ -4,7 +4,7 @@ spec: LAG-S-005
 milestone: LAG-M-V0.4
 repo: lago
 title: Add v0.4 Draft 2020-12 JSON Schemas and extend run_record/1 for Metrics 3-4
-objective: Add routing_decision/1, control_band_event/1, knowledge_pack/1, and deploy_smoke_receipt/1 schemas with fail-closed conditionals, and add optional nullable owner_interventions and cost.quota_units to run_record/1.
+objective: Add routing_decision/1, control_band_event/1, knowledge_pack/1, and deploy_smoke_receipt/1 schemas with fail-closed conditionals, and add optional nullable owner_interventions and cost.quota_units and cost.quota_kind to run_record/1.
 executor_hint: claude
 acs:
   - AC-1
@@ -30,9 +30,16 @@ touch:
   - schemas/knowledge_pack.schema.json
   - schemas/deploy_smoke_receipt.schema.json
   - schemas/run_record.schema.json
+  - tests/schemas/schemas.test.ts
+  - tests/schemas/fixtures
+  - policies/bands.yaml
+  - package.json
+  - bun.lock
+  - mise.toml
+  - .github/workflows/ci.yml
 tests_frozen: []
 verify_commands:
-  - "uv --project ../tempo run python -c \"import json, pathlib, jsonschema; [jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text())) for p in pathlib.Path('schemas').glob('*.json')]\""
+  - mise run test
 done_when: All 4 new schemas and updated run_record/1 pass Draft 2020-12 checks plus positive/negative tests and existing evidence compatibility.
-max_diff_lines: 400
+max_diff_lines: 750
 updated: "2026-12-29"

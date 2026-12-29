@@ -23,9 +23,16 @@
     "detected_at"
   ],
   "properties": {
-    "schema_version": { "const": "control_band_event/1" },
-    "event_id": { "type": "string", "minLength": 1 },
-    "policy_version": { "const": "bands/1" },
+    "schema_version": {
+      "const": "control_band_event/1"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_version": {
+      "const": "bands/1"
+    },
     "metric": {
       "type": "string",
       "enum": [
@@ -36,34 +43,164 @@
         "quota_per_verified_change"
       ]
     },
-    "window": { "type": "string", "minLength": 1 },
-    "sample_size": { "type": "integer", "minimum": 0 },
-    "mean": { "type": ["number", "null"] },
-    "stddev": { "type": ["number", "null"], "minimum": 0 },
-    "current": { "type": ["number", "null"] },
-    "z_score": { "type": ["number", "null"] },
+    "window": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sample_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mean": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "stddev": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "current": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "z_score": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "tier": {
       "type": "string",
-      "enum": ["within_band", "insufficient_data", "1sigma", "2sigma", "3sigma"]
+      "enum": [
+        "within_band",
+        "insufficient_data",
+        "1sigma",
+        "2sigma",
+        "3sigma"
+      ]
     },
     "action": {
       "type": "string",
-      "enum": ["log", "diagnose_readonly", "propose"]
+      "enum": [
+        "log",
+        "diagnose_readonly",
+        "propose"
+      ]
     },
-    "incident_to_eval_required": { "type": "boolean" },
-    "incident_to_eval_id": { "type": ["string", "null"] },
-    "detected_at": { "type": "string", "format": "date-time" }
+    "incident_to_eval_required": {
+      "type": "boolean"
+    },
+    "incident_to_eval_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "detected_at": {
+      "type": "string",
+      "format": "date-time"
+    }
   },
   "allOf": [
     {
       "if": {
-        "properties": { "tier": { "const": "3sigma" } },
-        "required": ["tier"]
+        "properties": {
+          "tier": {
+            "enum": [
+              "within_band",
+              "insufficient_data",
+              "1sigma"
+            ]
+          }
+        },
+        "required": [
+          "tier"
+        ]
       },
       "then": {
         "properties": {
-          "action": { "const": "propose" },
-          "incident_to_eval_required": { "const": true }
+          "action": {
+            "const": "log"
+          },
+          "incident_to_eval_required": {
+            "const": false
+          },
+          "incident_to_eval_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "const": "2sigma"
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "const": "diagnose_readonly"
+          },
+          "incident_to_eval_required": {
+            "const": false
+          },
+          "incident_to_eval_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "const": "3sigma"
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "const": "propose"
+          },
+          "incident_to_eval_required": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "const": "insufficient_data"
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "properties": {
+          "z_score": {
+            "type": "null"
+          }
         }
       }
     }
