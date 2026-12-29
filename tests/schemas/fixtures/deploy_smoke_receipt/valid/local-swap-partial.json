@@ -1,0 +1,20 @@
+{
+  "schema_version": "deploy_smoke_receipt/1",
+  "receipt_id": "r",
+  "service_name": "s",
+  "stack": "bun",
+  "deploy_adapter": "container",
+  "environment": "local_swap_test",
+  "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "rollback_image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "receipt_status": "partial",
+  "swap_test_passed": true,
+  "onboarding_minutes": 12,
+  "smoke_http_status": 200,
+  "smoke_passed": true,
+  "otel_trace_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rollback_rehearsed": true,
+  "deployed_at": "2026-12-29T00:00:00Z",
+  "sha": "abcdef1",
+  "artifacts": []
+}

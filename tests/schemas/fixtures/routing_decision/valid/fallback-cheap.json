@@ -1,0 +1,16 @@
+{
+  "schema_version": "routing_decision/1",
+  "decision_id": "d",
+  "repo": "tempo",
+  "task_id": "t",
+  "classifier_version": "v",
+  "model_tier": "cheap_frontier",
+  "selected_model": "m",
+  "confidence": 0.4,
+  "threshold": 0.8,
+  "fallback_triggered": true,
+  "fallback_reason": "low confidence",
+  "estimated_savings_pct": null,
+  "traceparent": null,
+  "decided_at": "2026-12-29T00:00:00Z"
+}

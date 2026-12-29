@@ -8,18 +8,23 @@ active_repos:
   - tempo
   - quilombo
   - chapeleira
+  - capoeira
+  - paje
 title: Decision Ladder, Intelligence, Bootstrap & Deploy
-objective: Activate data-trained local classifiers/Laya, grounded RAG/OKF memory, deterministic Control Bands enforcement, guided stack bootstrapping, and the first live deployed service.
+objective: Activate data-trained local classifiers/Laya, grounded RAG/OKF memory, deterministic Control Bands enforcement, Intent Metrics 3 and 4 instrumentation, agent-ready capoeira defaults, guided stack bootstrapping, and the first live deployed service.
 depends_on:
   - LAG-M-V0.3
 in_scope:
-  - tempo/palavras local classifiers and Laya trained on real Gold outcomes
-  - Doc-grounded RAG/knowledge packs with provenance/version and scoped OKF memory
-  - Deterministic Western Electric Control Bands enforcement (policies/bands.yaml) with incident-to-eval
+  - tempo/palavras local classifiers and Laya trained on real Gold outcomes (routing_decision/1)
+  - Agent-ready capoeira context and generation-budget preset so hugo+grio tool-calling runs out-of-the-box at $0
+  - Doc-grounded RAG/knowledge packs (knowledge_pack/1) with provenance/version and scoped OKF memory
+  - Deterministic Western Electric Control Bands enforcement (policies/bands.yaml, control_band_event/1) with incident-to-eval
+  - Instrument Intent Metrics 3 & 4 (owner_interventions and cost.quota_units) across run_record/1, hkit, and tempo Medallion Gold
   - Guided bootstrap CLI/skill for new code and infra stacks with NFR trade-offs and Legacy SoT modes
-  - First real service deploy via quilombo reusable CI/CD with smoke test and OTel export
+  - First real service deploy via quilombo reusable CI/CD with smoke test, OTel export, and rollback rehearsal (deploy_smoke_receipt/1)
 out_of_scope:
   - Unverified vendor lock-in outside Ports & Adapters
+  - L4 fully unsupervised production merges (remains hard-disabled)
 exit_criteria:
   - id: EC-1
     statement: Measured routing savings from Decision Ladder with zero quality regression
@@ -33,12 +38,14 @@ exit_criteria:
     proof: smoke test receipt and OTel trace record
 nfr_tradeoffs:
   improves:
-    - Lower cost per verified change and repeatable consulting onboarding
+    - Lower cost per verified change, measurable owner-intervention/quota efficiency, and repeatable consulting onboarding
   degrades:
-    - Additional model/pack calibration lifecycle
-  mitigation: Fallback deterministically whenever classifier confidence drops below threshold.
-specs: []
-status: planned
+    - Additional model/pack calibration and deployment rollback lifecycle
+  mitigation: Fallback deterministically whenever classifier confidence drops below threshold, keep Deploy Adapter portable, and keep the live PaaS deploy behind an Owner Gate (ADR-009).
+specs:
+  - LAG-S-005
+status: active
 related:
   - policies/bands.yaml
-updated: "2026-12-28"
+  - docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
+updated: "2026-12-29"

@@ -1,0 +1,36 @@
+{
+  "schema_version": "knowledge_pack/1",
+  "pack_id": "p",
+  "version": "1",
+  "repo": "tempo",
+  "scope": "repo",
+  "generated_at": "2026-12-29T00:00:00Z",
+  "ttl_days": 30,
+  "redacted": true,
+  "redaction_report": {
+    "scanner": "gitleaks",
+    "scanner_version": "8.28.0",
+    "findings": 0,
+    "report_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "provenance": {
+    "commit_sha": "abcdef1",
+    "generator": "tempo"
+  },
+  "sources": [
+    {
+      "path": "docs/intent.md",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "anchor_symbol": "LAG-INT-001",
+      "kind": "section",
+      "entries": [
+        {
+          "id": "1",
+          "title": "t",
+          "content": "c",
+          "tokens_est": 5
+        }
+      ]
+    }
+  ]
+}

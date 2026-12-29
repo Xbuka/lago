@@ -1,0 +1,73 @@
+schema_version: spec/1
+id: LAG-S-005
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Activate LAG-M-V0.4, Accept ADR-009 & Add v0.4 Intelligence/Deploy Schemas
+why: Establish canonical Draft 2020-12 JSON Schemas for Decision Ladder routing, Western Electric Control Bands enforcement, doc-grounded knowledge packs, portable deploy smoke receipts, and Intent Metrics 3 and 4 before Waves 1-4 begin dogfood execution with Claude.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-004
+in_scope:
+  - Flip docs/milestones/v0.4.yaml status from planned to active and add Intent Metrics 3-4 plus capoeira preset
+  - Add routing_decision/1, control_band_event/1, knowledge_pack/1, and deploy_smoke_receipt/1 Draft 2020-12 schemas
+  - Extend run_record/1 backward-compatibly with optional nullable owner_interventions, cost.quota_units and cost.quota_kind
+  - Add ADR-009 (status accepted) documenting post-v0.3.0 baseline, 13-issue 5-wave DAG, and 5 accepted architecture decisions
+  - Add positive and negative schema fixtures, schema-check and actionlint CI jobs, and align policies/bands.yaml with control_band_event.metric
+  - Refresh STATUS.md deterministically via quilombo status script
+out_of_scope:
+  - Implementing tempo, capoeira, chapeleira, quilombo, or paje code (Waves 1-4)
+  - Choosing the cloud PaaS account for the live EC-2 deploy (Owner Gate)
+  - Enabling L4 unsupervised production merges
+anchors:
+  - path: docs/milestones/v0.4.yaml
+    symbol: LAG-M-V0.4
+    kind: section
+  - path: schemas/routing_decision.schema.json
+    symbol: routing_decision/1
+    kind: schema
+  - path: schemas/control_band_event.schema.json
+    symbol: control_band_event/1
+    kind: schema
+  - path: schemas/knowledge_pack.schema.json
+    symbol: knowledge_pack/1
+    kind: schema
+  - path: schemas/deploy_smoke_receipt.schema.json
+    symbol: deploy_smoke_receipt/1
+    kind: schema
+  - path: schemas/run_record.schema.json
+    symbol: run_record/1
+    kind: schema
+  - path: docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
+    symbol: LAG-ADR-009
+    kind: section
+verify_layers:
+  - schema
+  - contract
+  - security
+  - ci
+acs:
+  - id: AC-1
+    layer: schema
+    statement: All 4 new schemas and updated run_record/1 validate under Draft 2020-12 with fail-closed conditionals and backward compatibility for all existing run_record/1 files
+    oracle: check_schema plus positive and negative payload assertions exit 0
+    recipe: mise run test
+    threshold: "100% pass"
+  - id: AC-2
+    layer: contract
+    statement: docs/milestones/v0.4.yaml is status active and cross-repo ADLC validation passes across all 7 Boiuna repos
+    oracle: validate_adlc.ts passes across all 7 repos
+    recipe: mise x bun@1.5.0 -- bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: Zero secrets, local home paths, line-number anchors, or workflow lint errors exist
+    oracle: actionlint and gitleaks return zero violations
+    recipe: mise x actionlint@1.7.12 -- actionlint .github/workflows/*.yml && mise x gitleaks@8.28.0 -- gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+    threshold: "0 leaks and 0 lint errors"
+tasks:
+  - LAG-T-005-01
+  - LAG-T-005-02
+updated: "2026-12-29"
