@@ -1,0 +1,34 @@
+schema_version: spec/1
+id: LAG-S-006
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Keep run_record/1 mirrors identical to the canonical lago schema
+why: A drifted mirror rejects or silently ignores fields that producers emit, so mirrors must match before any producer writes the Metrics 3 and 4 fields.
+delivery: verified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-005
+in_scope:
+  - Sync the escarlate, tempo and quilombo run_record/1 mirrors
+  - Add a schema-mirror CI job to each of those repos that fails on any byte difference
+out_of_scope:
+  - Emitting the new fields (CHA-S-009)
+anchors:
+  - path: schemas/run_record.schema.json
+    symbol: run_record/1
+    kind: schema
+verify_layers:
+  - schema
+  - ci
+acs:
+  - id: AC-1
+    layer: ci
+    statement: escarlate, tempo and quilombo mirrors are byte identical to the canonical schema and CI fails when one is not
+    oracle: schema-mirror check-run succeeds in the three repos
+    recipe: cmp schemas/run_record.schema.json ../escarlate/schemas/run_record.schema.json && cmp schemas/run_record.schema.json ../tempo/schemas/run_record.schema.json && cmp schemas/run_record.schema.json ../quilombo/schemas/run_record.schema.json
+    threshold: "3 of 3 identical"
+tasks:
+  - LAG-T-006-01
+updated: "2026-12-29"
