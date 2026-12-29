@@ -10,7 +10,7 @@ related:
   - docs/intent.md
   - docs/vision/LORE.md
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Ideal Vision — Boiuna (`Xbuka`)
@@ -101,6 +101,13 @@ flowchart TB
 | `tempo` | **Python (`uv`, DuckDB, Parquet)** — *sole Python repo* | Data, ETL, evals, ML/classifiers, RAG |
 | `capoeira` | Rust + Metal / CUDA | Maximum local inference throughput and parity |
 | `paje` | **Bun/TS + `mise`** — *zero Python* | Fast, portable benchmark and autoresearch runner |
+
+### What the platform is measured by
+
+The success metrics are canonical in `docs/intent.md` §2. Two of them exist because the
+platform is meant to run without the owner watching: **owner interventions per verified
+change** (the owner's time) and **quota per verified change** (the limit that runs out first
+on subscription plans). Neither is instrumented yet.
 
 ## 2. 3-Plane CQRS & Read/Write Separation
 
