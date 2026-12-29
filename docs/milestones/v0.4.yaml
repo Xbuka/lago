@@ -44,6 +44,7 @@ nfr_tradeoffs:
   mitigation: Fallback deterministically whenever classifier confidence drops below threshold, keep Deploy Adapter portable, and keep the live PaaS deploy behind an Owner Gate (ADR-009).
 specs:
   - LAG-S-005
+  - LAG-S-006
 status: active
 related:
   - policies/bands.yaml

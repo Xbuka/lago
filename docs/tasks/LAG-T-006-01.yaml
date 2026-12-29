@@ -1,0 +1,24 @@
+schema_version: task/1
+id: LAG-T-006-01
+spec: LAG-S-006
+milestone: LAG-M-V0.4
+repo: lago
+title: Sync run_record/1 mirrors in escarlate, tempo and quilombo
+objective: Copy the canonical schema into each mirror and add a schema-mirror CI job, one PR per repo.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: schemas/run_record.schema.json
+    symbol: run_record/1
+    kind: schema
+touch:
+  - docs/specs/LAG-S-006-run-record-mirror-sync.yaml
+  - docs/tasks/LAG-T-006-01.yaml
+  - docs/milestones/v0.4.yaml
+tests_frozen: []
+verify_commands:
+  - cmp schemas/run_record.schema.json ../tempo/schemas/run_record.schema.json
+done_when: The three mirrors are identical to the canonical schema and each repo runs schema-mirror in CI.
+max_diff_lines: 100
+updated: "2026-12-29"
