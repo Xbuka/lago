@@ -32,8 +32,10 @@ nfr_tradeoffs:
   degrades:
     - Operational complexity of OTP supervision and lease expiration
   mitigation: Keep hugo completely open-closed and isolate retries inside grio with kill switch.
-specs: []
-status: planned
+specs:
+  - LAG-S-004
+status: active
 related:
   - docs/adr/ADR-003-hugo-open-closed-and-legacy-archive.md
-updated: "2026-12-28"
+  - docs/adr/ADR-008-v02-snapshot-and-v03-acp-backlog.md
+updated: "2026-12-29"
