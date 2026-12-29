@@ -25,7 +25,7 @@ exit_criteria:
     statement: One real autonomous ADLC cycle ends in a human-merged PR with full run_record/1 cost trail
     metric: autonomous_adlc_cycle_complete
     threshold: ">= 1"
-    proof: merged PR URL with Option A PR Artifacts and cost receipt
+    proof: "https://github.com/Xbuka/escarlate/pull/21 (squash commit c0b381f, Closes #19) executed by mix grio.cycle with capoeira/qwen4-mtplx (record_id run-255876730100-1, tokens_in 10888, tokens_out 558, latency_s 40.544, usd 0.0, Option A PR Artifacts Contract/Proof/Review/Decisions); immutable release https://github.com/Xbuka/escarlate/releases/tag/v0.3.0"
 nfr_tradeoffs:
   improves:
     - Parallel fault-tolerant execution with human judgment above the loop
@@ -34,7 +34,7 @@ nfr_tradeoffs:
   mitigation: Keep hugo completely open-closed and isolate retries inside grio with kill switch.
 specs:
   - LAG-S-004
-status: active
+status: done
 related:
   - docs/adr/ADR-003-hugo-open-closed-and-legacy-archive.md
   - docs/adr/ADR-008-v02-snapshot-and-v03-acp-backlog.md
