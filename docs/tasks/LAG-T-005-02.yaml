@@ -1,0 +1,33 @@
+schema_version: task/1
+id: LAG-T-005-02
+spec: LAG-S-005
+milestone: LAG-M-V0.4
+repo: lago
+title: Activate LAG-M-V0.4, author proposed ADR-009, LAG-S-005 & refresh STATUS.md
+objective: Record the verified post-v0.3.0 snapshot, 10-issue 5-wave execution DAG, 5 open architecture decisions (including EC-2 deploy target), and Claude dogfood protocol in ADR-009, activate LAG-M-V0.4, and refresh STATUS.md.
+executor_hint: claude
+acs:
+  - AC-2
+  - AC-3
+anchors:
+  - path: docs/milestones/v0.4.yaml
+    symbol: LAG-M-V0.4
+    kind: section
+  - path: docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
+    symbol: LAG-ADR-009
+    kind: section
+touch:
+  - docs/milestones/v0.4.yaml
+  - docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
+  - docs/specs/LAG-S-005-v04-schemas-and-intelligence-contracts.yaml
+  - docs/tasks/LAG-T-005-01.yaml
+  - docs/tasks/LAG-T-005-02.yaml
+  - STATUS.md
+tests_frozen: []
+verify_commands:
+  - mise x bun@1.5.0 -- bun ../quilombo/scripts/validate_adlc.ts --brain . ../quilombo ../chapeleira ../escarlate ../tempo ../capoeira ../paje
+  - mise x actionlint@1.7.12 -- actionlint .github/workflows/*.yml
+  - mise x gitleaks@8.28.0 -- gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: ADR-009 lists all 10 live Plane 2 issues and 5 open decisions, validate_adlc.ts passes across all 7 repos, and STATUS.md is freshly regenerated.
+max_diff_lines: 400
+updated: "2026-12-29"
