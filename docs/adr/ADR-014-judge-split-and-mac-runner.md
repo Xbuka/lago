@@ -1,0 +1,47 @@
+---
+type: ADR
+id: LAG-ADR-014
+title: "ADR-014: Who Decides, Who Judges, and Where the Proposal Judge Runs"
+description: "escarlate decides, tempo/saci judges, lago holds the rubric and verdict contracts, quilombo runs it in CI on a Mac runner without needing escarlate."
+repo: lago
+status: proposed
+date: 2026-12-30
+tags: [adr, judge, saci, escarlate, ci, runner]
+related:
+  - docs/adr/ADR-006-gemini-decisions-api-and-local-engine-boundary.md
+---
+
+# ADR-014: Who Decides, Who Judges, and Where the Proposal Judge Runs
+
+## Status
+**Proposed (2026-12-30).** The owner agreed with the split; merging accepts it.
+
+## Context
+The judge of ADR and spec proposals should also serve the ADLC (and later judge plans). `escarlate` is the control plane, and `projects/grio` already has `Grio.Pipeline.Judge`: it runs an external judge command, fails closed, escalates, and requires a judge from another model family than the author. The owner has no API key and wants the CI run on the Mac.
+
+## Decision
+| Concern | Owner |
+| --- | --- |
+| Rubric and verdict contracts | `lago` |
+| Evaluator and model adapters | `tempo/saci` |
+| When to call and what blocks, inside the ADLC pipeline | `escarlate/projects/grio` |
+| When to call, on pull requests | `quilombo` reusable workflow and the repository ruleset |
+| Where it runs today | a runner on the owner's Mac, chosen by label |
+
+The pull request check never depends on `escarlate` being up. So the pull request policy lives in CI, not in `grio`: this is the limit of "escarlate decides".
+
+## Guardrails
+The workflow comes from `main`; the pull request is never checked out or executed; only proposal text reaches the Mac, as data; fork pull requests never do; the Mac job has no write scope; any error rejects.
+
+## Runner
+- A dedicated label (`agy-judge`), so no other job lands there by accident.
+- A separate, non-admin macOS user with only the `agy` login. It keeps a hostile job away from the owner's private files, not from the network. That user's session probably has to be logged in for `agy` to read its login; not verified.
+- A public repository lets any workflow, including one added by a fork pull request, ask for the runner. Before registering it, require approval for all external contributors. The workflow cannot enforce this.
+
+## What Is Left to Change
+1. Move the canonical rubric (`evals/saci/rubric.json`) and add a verdict schema to `lago`; `tempo` keeps a mirror checked in CI, and keeps the gold set.
+2. Make `saci` print what `grio` reads (`verdict`, `confidence`, `reason`, `model`). `agy` reports no confidence, so this needs a rule before `grio` can gate on it.
+3. Pin the `agy` model to a family other than the author's; the workflow has a `model` input, unset today.
+
+## Consequences
+One evaluator for CI and pipeline. A sleeping or logged-out Mac leaves the status red or queued. The judge stays advisory until calibrated and made required by the owner.

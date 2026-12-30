@@ -13,6 +13,7 @@ in_scope:
   - Call the reusable proposal judge for ADR and spec pull requests
   - Publish the verdict as a pull request comment and the proposal-judge commit status
   - Amend ADR-006 for this advisory-until-required automatic run
+  - Record the split of responsibilities in ADR-014
 out_of_scope:
   - Rulesets, repository settings, the runner and the agy login, which belong to the owner
   - Judging code or documents other than ADRs and specs
