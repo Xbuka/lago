@@ -1,0 +1,24 @@
+schema_version: task/1
+id: LAG-T-017-03
+spec: LAG-S-017
+milestone: LAG-M-V0.4
+repo: lago
+title: Keep the graph current through a pull request
+objective: Add a scheduled and manual workflow that pulls main of the public repos, runs the generator from a pinned quilombo commit and opens a pull request when the graph changed.
+executor_hint: claude
+acs:
+  - AC-4
+anchors:
+  - path: .github/workflows/dependency-graph.yml
+    symbol: dependency-graph
+    kind: file_new
+touch:
+  - .github/workflows/dependency-graph.yml
+  - docs/graph
+tests_frozen: []
+verify_commands:
+  - mise x actionlint@1.7.12 -- actionlint .github/workflows/dependency-graph.yml
+  - mise run secret-scan
+done_when: One manual run opens a pull request with a graph that passes the checks.
+max_diff_lines: 300
+updated: "2026-12-30"

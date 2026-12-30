@@ -1,0 +1,29 @@
+schema_version: task/1
+id: LAG-T-017-02
+spec: LAG-S-017
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Generate the graph and select the affected flows
+objective: Add a deterministic generator that reads checkouts of the seven repos as data, extracts edges, merges the declared ones, writes the machine file and the Mermaid view, and lists the flows affected by changed paths, running every flow when a path is unmapped.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+anchors:
+  - path: scripts/dependency_graph.ts
+    symbol: buildGraph
+    kind: file_new
+  - path: scripts/status.ts
+    symbol: status
+    kind: module
+touch:
+  - scripts/dependency_graph.ts
+  - scripts/dependency_graph.test.ts
+tests_frozen: []
+verify_commands:
+  - bun test
+  - mise run secret-scan
+done_when: The fixture organization gives the expected graph and both fail-closed cases pass.
+max_diff_lines: 700
+updated: "2026-12-30"

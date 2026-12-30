@@ -1,0 +1,141 @@
+---
+type: ADR
+id: LAG-ADR-020
+title: "ADR-020: One Generated Dependency Graph of the Platform, Kept in lago"
+description: "Proposal: extract the dependencies of the seven repos, declare only what cannot be extracted, keep the generated graph in lago through a GitOps flow, and use it to pick the end-to-end tests of a change."
+repo: lago
+status: proposed
+date: 2026-12-30
+tags: [adr, control-plane, acp, dependency-graph, gitops, testing]
+related:
+  - docs/intent.md
+  - docs/vision/VISION.md
+  - docs/research/control-plane.md
+  - docs/specs/LAG-S-017-platform-dependency-graph.yaml
+---
+
+# ADR-020: One Generated Dependency Graph of the Platform, Kept in `lago`
+
+## Status
+**Proposed (2026-12-30).** Nothing is built. Research is in
+[`docs/research/control-plane.md`](../research/control-plane.md).
+
+## Context
+The platform has the parts of a control plane (desired state in Git, leases, gates,
+evidence) but no map of how its repos, components, contracts, pipelines and infrastructure
+depend on each other. Today nothing can answer "what does this change affect", so nothing can
+answer "which behaviour must be tested end to end".
+
+Some dependencies are visible in files (workflow pins, path dependencies, contract
+`depends_on`, OpenTofu references). Others exist only at run time (`grio` and `tempo` calling
+`hkit`) and no extractor will find them reliably.
+
+## Decision (proposed)
+
+### 1. A graph with two kinds of edge
+Nodes are repos, components, contracts, infrastructure, pipelines, **flows** (a behaviour a
+person would notice, such as "a red gate blocks the merge") and end-to-end tests. Edges are
+`builds_on`, `calls`, `reads`, `writes`, `pins`, `provisions`, `part_of` and `verified_by`.
+
+Every edge says where it comes from and carries an anchor (`repo`, `path`, `symbol`), never a
+line number:
+
+- **Extracted** by a deterministic program, with no model, from files that already exist.
+- **Declared** by hand only where it cannot be extracted: run-time calls, flows, and which
+  test proves each flow. A declared edge whose anchor no longer exists fails the check.
+
+### 2. Generated files, never edited by hand
+The generator writes a machine file (`dependency_graph/1`) and a Mermaid view, with the
+commit of each repo it read. It lives in `quilombo` beside `status.ts`; contracts, schema and
+declared edges live in `lago`.
+
+### 3. GitOps into `lago`
+A workflow in `lago` runs on a schedule and on demand. It **pulls** `main` of the public
+repos, regenerates the graph and opens a pull request when it changed. Code repos need no
+write access to `lago`.
+
+### 4. Which tests a change runs
+The graph is read by the end-to-end job; this decision only fixes the rule.
+
+1. Map the changed paths to components, walk the edges backwards to the flows, and run the
+   tests of those flows.
+2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
+   head, so a pull request can add an edge but cannot remove one to skip its own test.
+3. A changed path that maps to no component runs **every** flow (fail closed).
+4. New tests always run, and a scheduled full run catches a wrong map.
+
+For infrastructure, a flow is tested by its behaviour in an environment created for the test
+and destroyed after it, not by repeating the declaration. Which environment that is, and what
+it costs, belongs to the work that builds the job; anything paid needs the owner first. Some
+resources, such as the GitHub organization itself, may have no disposable copy and are then
+checked with plan assertions.
+
+### 5. What this is not
+No service, database or catalog product is added. Agent inventory, the other missing part
+of the control plane, is not covered here.
+
+## Options considered
+| Option | Gain | Cost |
+| --- | --- | --- |
+| **A. Generated graph plus a few declared edges, in Git (recommended)** | no service to run, works offline, reviewable in a diff, fits the three planes | we write and keep the extractors; declared edges can go stale, which the anchor check only partly catches |
+| B. A software catalog product (Backstage) | ready UI and graph | a service and a database to run for one owner, relations written by hand, one more dependency against `intent.md` §1 |
+| C. `grio` builds and holds the graph at run time | one place for the control plane and its map | needs `grio` running for every pull request, and most work runs outside it today |
+
+B is rejected for its upkeep, and because hand written relations are what the hand drawn
+diagram already gets wrong. C is rejected for now; `grio` can later read the same file.
+
+## Consequences
+- **Improves:** a change shows its blast radius; the end-to-end job has a rule to choose
+  tests; drifted copies and old pins become visible (intent metrics 1 and 3).
+- **Degrades:** one more generated file to keep fresh, and a wrong or missing edge can skip a
+  test. Rules 2 to 4 above limit that; they do not remove it.
+- **Rollback:** turn the workflow off and run every end-to-end test.
+
+## Questions (round 1)
+
+Answer in one new comment on the pull request: first line `/answer`, then one line per
+question, for example `1 yes`.
+
+### Q1. Where are the edges that cannot be extracted declared?
+Status: open
+
+- A: one file in `lago` with every run-time call and flow.
+- B: one descriptor file in each code repo, as a software catalog does.
+
+Recommendation: **A**, one place to review and code repos stay lean. The cost is that a code
+change and its declaration travel in two pull requests.
+
+### Q2. How does the generated graph reach the platform?
+Status: open
+
+- A: a scheduled `lago` workflow pulls the repos and opens a pull request with the new graph.
+- B: it is not committed; every job that needs it generates it, and it is published as a pull request artifact.
+- C: each code repo pushes its own part to `lago` when it merges.
+
+Recommendation: **A**, it is the GitOps flow you described, with history in Git. It needs a
+GitHub App token so the checks start on that pull request, which is an owner action.
+
+### Q3. May a pull request that changes only the generated graph merge by itself when every gate is green?
+Status: open
+
+Recommendation: yes, because it only records what is already on `main`, and asking you each
+time would add an intervention per change. Declared edges and the generator stay merged by
+you. This would be a second exception to the merge rule, after dependency updates.
+
+### Q4. What does the first version cover?
+Status: open
+
+- A: our own dependencies (repos, components, contracts, pipelines, infrastructure, flows); third-party packages stay with Renovate and the lockfiles.
+- B: also every third-party package, read from the lockfiles.
+
+Recommendation: **A**, it answers which behaviour to test; B adds many nodes and repeats what
+Renovate already tracks.
+
+### Q5. Which milestone?
+Status: open
+
+- A: `v0.4`.
+- B: `v1.0`.
+
+Recommendation: **A**, the end-to-end proof you asked for needs the flows now. The cost is
+more scope in a milestone that is still open.
