@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-012-04
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: chapeleira
+title: Publish a v0.4.0-rc.1 pre-release of hkit
+objective: Release the current main as a pre-release, not marked as latest, with the Linux binary and SHA256SUMS.
+executor_hint: claude
+acs:
+  - AC-4
+anchors:
+  - path: .github/workflows/release.yml
+    symbol: release
+    kind: config_key
+touch:
+  - .github/workflows/release.yml
+tests_frozen: []
+verify_commands:
+  - actionlint .github/workflows/release.yml
+done_when: The pre-release is published with a binary and checksums.
+max_diff_lines: 60
+updated: "2026-12-30"

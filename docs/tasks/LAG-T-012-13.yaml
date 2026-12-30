@@ -1,0 +1,26 @@
+schema_version: task/1
+id: LAG-T-012-13
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: paje
+title: Move paje to the new gate
+objective: Pin the publisher to the commit of LAG-T-012-03, add a CODEOWNERS entry for workflows, extend the shared preset and call the reusable Proof step.
+executor_hint: claude
+acs:
+  - AC-2
+  - AC-4
+anchors:
+  - path: .github/workflows/pr-artifacts-publish.yml
+    symbol: publish
+    kind: config_key
+touch:
+  - .github/workflows/pr-artifacts-publish.yml
+  - .github/workflows/ci.yml
+  - .github/CODEOWNERS
+  - renovate.json
+tests_frozen: []
+verify_commands:
+  - actionlint .github/workflows/*.yml
+done_when: A pull request of this repo is judged by the new gate and its Proof step runs.
+max_diff_lines: 150
+updated: "2026-12-30"

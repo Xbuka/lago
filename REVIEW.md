@@ -2,6 +2,8 @@
 
 Shared review policy for Copilot Code Review, frontier reviewers, and `tempo/saci`.
 Humans remain accountable for merge approval; automated findings are advisory.
+One exception, once `LAG-S-012` is in place: small dependency updates merge when all gates
+are green, and a blocking verdict stops them (`ADR-016`).
 
 ## Passes
 Run three passes and tag every finding with its pass:
