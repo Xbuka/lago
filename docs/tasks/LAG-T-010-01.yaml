@@ -1,0 +1,28 @@
+schema_version: task/1
+id: LAG-T-010-01
+spec: LAG-S-010
+milestone: LAG-M-V0.4
+repo: lago
+title: Add the proposal judge caller
+objective: Run the reusable proposal judge on lago pull requests and record the ADR-006 amendment.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: .github/workflows/proposal-judge.yml
+    symbol: proposal-judge
+    kind: file_new
+touch:
+  - .github/workflows/proposal-judge.yml
+  - docs/adr/ADR-006-gemini-decisions-api-and-local-engine-boundary.md
+  - docs/specs/LAG-S-010-proposal-judge-ci.yaml
+  - docs/tasks/LAG-T-010-01.yaml
+  - docs/milestones/v0.4.yaml
+tests_frozen: []
+verify_commands:
+  - bun ../quilombo/scripts/validate_adlc.ts .
+  - mise run secret-scan
+done_when: A proposal pull request receives the proposal-judge status from a real Gemini answer.
+max_diff_lines: 250
+updated: "2026-12-30"
