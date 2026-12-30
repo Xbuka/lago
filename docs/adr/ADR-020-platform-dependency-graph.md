@@ -37,6 +37,16 @@ Nodes are repos, components, contracts, infrastructure, pipelines, **flows** (a 
 person would notice, such as "a red gate blocks the merge") and end-to-end tests. Edges are
 `builds_on`, `calls`, `reads`, `writes`, `pins`, `provisions`, `part_of` and `verified_by`.
 
+Each kind has a fixed **impact direction**, the way a change travels along it:
+
+| Edge | A change in | affects |
+| --- | --- | --- |
+| `A builds_on B`, `A calls B`, `A pins B`, `A reads B` | B | A |
+| `A writes B` (a producer and its contract) | A or B | the other one, and the readers of B |
+| `A provisions B` | A | B |
+| `A part_of F` (component and flow) | A | F |
+| `F verified_by T` | F | T runs |
+
 Every edge says where it comes from and carries an anchor (`repo`, `path`, `symbol`), never a
 line number:
 
@@ -57,8 +67,8 @@ write access to `lago`.
 ### 4. Which tests a change runs
 The graph is read by the end-to-end job; this decision only fixes the rule.
 
-1. Map the changed paths to components, walk the edges backwards to the flows, and run the
-   tests of those flows.
+1. Map the changed paths to nodes, follow each edge in its impact direction (the table in
+   section 1) until no new node appears, and run the tests of the flows reached.
 2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
    head, so a pull request can add an edge but cannot remove one to skip its own test.
 3. A changed path that maps to no component runs **every** flow (fail closed).
@@ -89,7 +99,15 @@ diagram already gets wrong. C is rejected for now; `grio` can later read the sam
   tests; drifted copies and old pins become visible (intent metrics 1 and 3).
 - **Degrades:** one more generated file to keep fresh, and a wrong or missing edge can skip a
   test. Rules 2 to 4 above limit that; they do not remove it.
+- **Also changes:** if graph-only pull requests merge by themselves (question 3), `REVIEW.md`
+  and the `v0.4` milestone must record that exception before the workflow turns auto-merge on.
 - **Rollback:** turn the workflow off and run every end-to-end test.
+
+## Owner actions
+
+Needed before the `lago` workflow can open its pull request (option A of question 2): a
+GitHub App with write access to contents and pull requests on `lago` only, installed there,
+with its key stored as a secret. Agents cannot do this.
 
 ## Questions (round 1)
 

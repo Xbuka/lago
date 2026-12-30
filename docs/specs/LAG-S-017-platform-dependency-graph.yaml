@@ -10,23 +10,33 @@ risk_class: high
 owner_only: false
 depends_on: []
 in_scope:
-  - A dependency_graph/1 schema for nodes, edges, their source and their AST anchors
+  - A dependency_graph/1 schema for the generated nodes and edges, with their source, AST anchors and the commit of each repo read
+  - A graph_flows/1 schema for the hand-written calls, flows and tests
+  - One fixed impact direction per edge kind, used by flow selection
   - A deterministic generator that extracts edges from workflow pins and checkout refs, path dependencies, shared schema copies, contracts and OpenTofu files
   - Declared edges only for run-time calls, flows and the test that proves each flow, with a failing check when an anchor is gone
   - A generated machine file and Mermaid view with the commit of each repo read
   - A scheduled and manual lago workflow that pulls the repos and opens a pull request when the graph changes
   - A command that lists the flows and tests affected by changed paths, running every flow when a path is unmapped
+  - Recording the auto-merge exception in REVIEW.md, only if the owner accepts it in ADR-020
 out_of_scope:
   - The end-to-end job itself and its test environments
   - A software catalog product, a graph database or a running service
   - Third-party package graphs, which Renovate and the lockfiles already track
   - An inventory of agents
+  - Creating the GitHub App that opens the graph pull request and storing its key, which belong to the owner
 anchors:
   - path: schemas/dependency_graph.schema.json
     symbol: dependency_graph
     kind: file_new
   - path: docs/graph/flows.yaml
     symbol: flows
+    kind: file_new
+  - path: schemas/graph_flows.schema.json
+    symbol: graph_flows
+    kind: file_new
+  - path: .github/workflows/dependency-graph.yml
+    symbol: dependency-graph
     kind: file_new
   - repo: quilombo
     path: scripts/dependency_graph.ts
@@ -39,28 +49,34 @@ verify_layers:
 acs:
   - id: AC-1
     layer: contract
-    statement: The generated graph validates against dependency_graph/1 and a declared edge with a missing anchor fails
+    statement: The flows file validates against graph_flows/1, the generated graph against dependency_graph/1, and a declared edge with a missing anchor fails
     oracle: The schema and anchor checks exit non-zero on the negative fixtures and zero on the positive ones
     recipe: mise run test
     threshold: "0 failures"
   - id: AC-2
     layer: unit
-    statement: The extractor finds the known edges of a fixture organization, including a workflow pin, a path dependency and a schema copy, and two runs give the same bytes
+    statement: The extractor finds the known edges of a fixture organization, including a workflow pin, a path dependency, a schema copy, a contract dependency and an OpenTofu reference, and two runs give the same bytes
     oracle: bun test compares the output with the expected graph
     recipe: bun test
     threshold: "100% of fixture edges, 0 extra"
   - id: AC-3
     layer: unit
-    statement: Flow selection runs every flow for an unmapped path and still selects a flow whose edge the pull request removes
-    oracle: bun test on fixtures for both cases
+    statement: Flow selection follows each edge kind in its impact direction, runs every flow for an unmapped path and still selects a flow whose edge the pull request removes
+    oracle: bun test on fixtures for each edge kind and both fail-closed cases
     recipe: bun test
     threshold: "0 failures"
   - id: AC-4
     layer: security
-    statement: The graph and the workflow add no secret, host, port or local path, and the workflow never runs code from the repos it reads
-    oracle: gitleaks returns zero findings and the workflow only reads those repos as data
-    recipe: mise run secret-scan
-    threshold: "0 leaks"
+    statement: The generated files hold no secret, IP address, host, port or absolute path
+    oracle: bun test rejects each forbidden fixture value and gitleaks returns zero findings
+    recipe: bun test && mise run secret-scan
+    threshold: "0 leaks and 0 forbidden values"
+  - id: AC-5
+    layer: security
+    statement: The workflow reads the pulled repos as data, never runs code from them and keeps no credential in those checkouts
+    oracle: A test of the workflow file fails on a run step inside a pulled repo or a checkout that persists credentials
+    recipe: mise run test
+    threshold: "0 failures"
 tasks:
   - LAG-T-017-01
   - LAG-T-017-02

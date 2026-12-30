@@ -3,8 +3,8 @@ id: LAG-T-017-01
 spec: LAG-S-017
 milestone: LAG-M-V0.4
 repo: lago
-title: Define the graph schema and the declared flows
-objective: Add schemas/dependency_graph.schema.json with positive and negative fixtures, and docs/graph/flows.yaml with the run-time calls and a first small set of flows, each with its anchors.
+title: Define the two graph schemas and the declared flows
+objective: Add schemas/dependency_graph.schema.json for the generated graph and schemas/graph_flows.schema.json for the hand-written input, both with positive and negative fixtures, and docs/graph/flows.yaml with the run-time calls and a first small set of flows, each with its anchors.
 executor_hint: claude
 acs:
   - AC-1
@@ -12,11 +12,15 @@ anchors:
   - path: schemas/dependency_graph.schema.json
     symbol: dependency_graph
     kind: file_new
+  - path: schemas/graph_flows.schema.json
+    symbol: graph_flows
+    kind: file_new
   - path: docs/graph/flows.yaml
     symbol: flows
     kind: file_new
 touch:
   - schemas/dependency_graph.schema.json
+  - schemas/graph_flows.schema.json
   - docs/graph/flows.yaml
   - tests/schemas/schemas.test.ts
   - tests/schemas/fixtures
@@ -24,6 +28,6 @@ tests_frozen: []
 verify_commands:
   - mise run test
   - mise run secret-scan
-done_when: The schema accepts the flows file and rejects each negative fixture.
+done_when: graph_flows/1 accepts the flows file and both schemas reject each of their negative fixtures.
 max_diff_lines: 400
 updated: "2026-12-30"

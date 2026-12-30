@@ -10,6 +10,7 @@ acs:
   - AC-1
   - AC-2
   - AC-3
+  - AC-4
 anchors:
   - path: scripts/dependency_graph.ts
     symbol: buildGraph
