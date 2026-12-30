@@ -43,7 +43,13 @@ The workflow comes from `main` (`workflow_run`, because GitHub blocks `pull_requ
 ## Reserve engine (amended 2026-12-30)
 `agy` stays the engine. When it gives no answer (not installed, crash, timeout or spent quota), `tempo/saci` may ask the Codex CLI. A refused or unreadable answer is never taken to a second engine, so the reserve cannot be used to shop for a second opinion.
 
-Codex is an agent with tools and it reads untrusted text on the owner's Mac. Before sending anything, the adapter proves on that host that a file in the home directory cannot be read through its permission profile, turns off every tool it can, and refuses a run that produced anything but text. The tools that cannot be turned off can read system files and write nothing.
+Codex is an agent with tools and it reads untrusted text on the owner's Mac. There are three defences:
+
+1. Before sending anything, the adapter proves on that host that a file in the home directory, and in the Codex folder inside it, cannot be read through the permission profile.
+2. Every tool that can be switched off is off. The ones left can read system files and write nothing, and none of them reaches the network.
+3. A run that produced anything but text is refused.
+
+The credential is the file that `codex login` writes under the home directory, also for an API key. No key is put in the environment. What a tool reads can only leave through the answer, which is published, so the first defence covers where the credential is. It does not cover other files the runner user can read outside the home directory.
 
 The reserve is off until the owner signs Codex in on the runner. Which credential to use is the owner's choice: the OpenAI documentation advises against a ChatGPT login file in CI for public repositories (LAG-S-019).
 

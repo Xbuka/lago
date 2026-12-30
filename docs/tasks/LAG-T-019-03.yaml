@@ -22,6 +22,6 @@ touch:
 tests_frozen: []
 verify_commands:
   - actionlint .github/workflows/*.yml
-done_when: A real pull request is judged by Codex while agy is unavailable.
+done_when: A real pull request is judged and reviewed by Codex while agy is unavailable.
 max_diff_lines: 40
 updated: "2026-12-30"

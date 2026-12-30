@@ -11,8 +11,10 @@ owner_only: false
 depends_on: []
 in_scope:
   - A second adapter in tempo/saci that runs the Codex CLI, asked only when agy gives no answer
-  - "No answer means not installed, crash, timeout or quota; a refused setting, a tool attempt or an unreadable verdict is never taken to a second engine"
-  - Proof on the host, before any text is sent, that Codex cannot read a file in the home directory
+  - "No answer means not installed, crash, timeout or quota; a refusal of the agy settings, a tool attempt or an unreadable verdict is never taken to a second engine"
+  - Proof on the host, before any text is sent, that Codex cannot read a file in the home directory or in its own folder there
+  - Every Codex tool that can be switched off is off, and a run that produced anything but text is refused
+  - The Codex credential is only the file its login writes under the home directory, never an environment variable
   - An input in the two reusable workflows of quilombo, empty by default
   - The report names the engine that judged
   - Turning the reserve on for lago, after the owner signs Codex in on the runner
@@ -37,6 +39,14 @@ anchors:
   - repo: quilombo
     path: .github/workflows/reusable-auto-review.yml
     symbol: review
+    kind: config_key
+  - repo: lago
+    path: .github/workflows/proposal-judge.yml
+    symbol: proposal-judge
+    kind: config_key
+  - repo: lago
+    path: .github/workflows/auto-review.yml
+    symbol: auto-review
     kind: config_key
 verify_layers:
   - unit
@@ -76,10 +86,16 @@ acs:
     threshold: "green"
   - id: AC-6
     layer: acceptance
-    statement: With the reserve on, a pull request is judged while agy is out of quota
-    oracle: proposal-judge status and comment of that pull request
-    recipe: run once on a real pull request
-    threshold: "a verdict that names codex"
+    statement: With the reserve on, a pull request is judged and reviewed while agy gives no answer
+    oracle: the proposal-judge and auto-review statuses and comments of that pull request
+    recipe: run once on a real pull request with a proposal
+    threshold: "both verdicts name codex"
+  - id: AC-7
+    layer: security
+    statement: Codex runs with the tools switched off, without the environment of the job, and a run with any item other than text is refused
+    oracle: tempo tests with fake processes
+    recipe: uv run pytest -q tests/test_saci_codex.py
+    threshold: "0 tool-using runs accepted"
 tasks:
   - LAG-T-019-01
   - LAG-T-019-02
