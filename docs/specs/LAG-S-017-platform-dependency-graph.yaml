@@ -49,8 +49,8 @@ verify_layers:
 acs:
   - id: AC-1
     layer: contract
-    statement: The flows file validates against graph_flows/1, the generated graph against dependency_graph/1, and a declared edge with a missing anchor fails
-    oracle: The schema and anchor checks exit non-zero on the negative fixtures and zero on the positive ones
+    statement: The flows file validates against graph_flows/1 and the generated graph against dependency_graph/1
+    oracle: The schema checks exit non-zero on the negative fixtures and zero on the positive ones
     recipe: mise run test
     threshold: "0 failures"
   - id: AC-2
@@ -61,8 +61,8 @@ acs:
     threshold: "100% of fixture edges, 0 extra"
   - id: AC-3
     layer: unit
-    statement: Flow selection follows each edge kind in its impact direction, runs every flow for an unmapped path and still selects a flow whose edge the pull request removes
-    oracle: bun test on fixtures for each edge kind and both fail-closed cases
+    statement: Flow selection follows each edge kind in its impact direction, always runs a new or modified test, runs every flow for a path that maps to no node and still selects a flow whose edge the pull request removes
+    oracle: bun test on fixtures for each edge kind, a modified test and both fail-closed cases
     recipe: bun test
     threshold: "0 failures"
   - id: AC-4
@@ -73,9 +73,15 @@ acs:
     threshold: "0 leaks and 0 forbidden values"
   - id: AC-5
     layer: security
-    statement: The workflow reads the pulled repos as data, never runs code from them and keeps no credential in those checkouts
-    oracle: A test of the workflow file fails on a run step inside a pulled repo or a checkout that persists credentials
+    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential
+    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout or a checkout that persists credentials
     recipe: mise run test
+    threshold: "0 failures"
+  - id: AC-6
+    layer: unit
+    statement: A declared edge whose anchor is missing in the checkouts makes the generator fail
+    oracle: bun test runs the generator on a fixture with a missing anchor and gets a non-zero exit
+    recipe: bun test
     threshold: "0 failures"
 tasks:
   - LAG-T-017-01

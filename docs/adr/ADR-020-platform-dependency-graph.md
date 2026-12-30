@@ -52,7 +52,8 @@ line number:
 
 - **Extracted** by a deterministic program, with no model, from files that already exist.
 - **Declared** by hand only where it cannot be extracted: run-time calls, flows, and which
-  test proves each flow. A declared edge whose anchor no longer exists fails the check.
+  test proves each flow. A declared edge whose anchor no longer exists fails the generator, which is the only
+  step that has the files of every repo.
 
 ### 2. Generated files, never edited by hand
 The generator writes a machine file (`dependency_graph/1`) and a Mermaid view, with the
@@ -71,8 +72,9 @@ The graph is read by the end-to-end job; this decision only fixes the rule.
    section 1) until no new node appears, and run the tests of the flows reached.
 2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
    head, so a pull request can add an edge but cannot remove one to skip its own test.
-3. A changed path that maps to no component runs **every** flow (fail closed).
-4. New tests always run, and a scheduled full run catches a wrong map.
+3. A changed path that maps to no node of any kind runs **every** flow (fail closed).
+4. A new or modified test always runs, whether or not its flow was reached, and a scheduled
+   full run catches a wrong map.
 
 For infrastructure, a flow is tested by its behaviour in an environment created for the test
 and destroyed after it, not by repeating the declaration. Which environment that is, and what
