@@ -18,7 +18,7 @@ jobs:
     with:
       enabled: false
       quilombo_ref: d25bf2c639c2450e1432b9a5024f33dd0d1f1ae2
-      owner_id: "{"message":"This GitHub API path is not available: sessions are bound to their configured repositories. Use repository-scoped endpoints (repos/{owner}/{repo}/...).","documentation_url":"https://docs.anthropic.com/en/docs/claude-code/github-actions"}"
+      owner_id: "7072378"
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       # Empty here: the called job reads it from the `agent-pr` environment (only `main`).
