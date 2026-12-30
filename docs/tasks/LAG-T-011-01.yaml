@@ -1,0 +1,29 @@
+schema_version: task/1
+id: LAG-T-011-01
+spec: LAG-S-011
+milestone: LAG-M-V0.4
+repo: lago
+title: Allow unmeasured USD in run_record/1 and define the usage marker
+objective: Make cost.usd nullable, add the change_usage/1 schema, and sync the mirrors in quilombo, tempo and escarlate in the same wave.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: schemas/run_record.schema.json
+    symbol: RunRecord
+    kind: section
+  - path: schemas/change_usage.schema.json
+    symbol: change_usage
+    kind: file_new
+touch:
+  - schemas/run_record.schema.json
+  - schemas/change_usage.schema.json
+  - tests/schemas/schemas.test.ts
+  - AGENTS.md
+tests_frozen: []
+verify_commands:
+  - mise run test
+  - mise run secret-scan
+done_when: Schema tests pass and the mirror comparison passes in tempo and escarlate.
+max_diff_lines: 250
+updated: "2026-12-30"
