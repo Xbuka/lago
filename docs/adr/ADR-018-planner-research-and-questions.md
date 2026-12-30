@@ -57,40 +57,64 @@ An architectural proposal compares two or three real options and recommends one.
 keeps the choice, the reason, and why each other option was rejected.
 
 ### 4. Questions in the pull request
-- At most 5 per round, only those that change the spec, each with a recommendation.
-- The ADR or spec pull request holds them. A `Questions` PR artifact shows the open round.
-- Numbers are never reused: round 2 continues from where round 1 stopped. An answer counts
-  only for the question it was shown.
-- The owner answers with a normal comment on the pull request:
+The agent that writes a proposal writes round 1 itself, as today. The automation in this
+decision only handles the answers.
+
+- Questions live only in the ADR of the proposal, never in a spec, whose schema has no field
+  for them. At most 5 per round, only those that change the spec.
+- Each question has a number, a `Status:` of `open` or `answered`, its options and a
+  recommendation. An answered one also has `Answer:` with a link to the comment.
+  `docs/standards/PLANNING.md` will fix the exact block, with a fixture shared by the parser
+  and the judge. A block the judge cannot read is reported as unreadable, never as zero open.
+- Numbers are never reused: round 2 continues from where round 1 stopped. A question whose
+  text changes gets a new number, so an answer counts only for what was shown.
+- A `Questions` PR artifact shows the open round. Like `Contract`, it belongs to the pull
+  request and not to one commit.
+- The owner answers with a new comment on the pull request whose first line is `/answer`:
 
   ```
+  /answer
   1 yes
   2 B
   3 no, without a new database
   ```
 
-  `yes` (or `sim`) takes the recommendation, a letter picks an option, free text is an answer.
+  `yes` or `sim` alone takes the recommendation, a letter alone picks that option, and any
+  other text is a free answer. A number that is not open is reported and ignored. A number
+  given twice, or a `yes` with no recommendation, is unclear.
 - If an answer is not clear, the planner asks again with a new number. It never guesses.
-- The planner writes each answer into the ADR or spec by a commit on the same pull request,
-  with a link to the comment.
+- The planner writes each answer into the ADR by a commit on the same pull request.
+- A proposal pull request stays a **draft** while a question is open, so it cannot be merged,
+  and the spec is not marked `approved`.
 
 ### 5. Whose answer counts
-Only a comment from the owner's account, not posted through an app, on a pull request from
-a branch of the same repository. Comments posted by cloud agent sessions carry the app they
-came through, so they are ignored. **Limit:** a tool that holds the owner's own token posts
-exactly like the owner, so agents must never post answer lines, and the recorded answers
-stay visible in the diff before merge.
+A comment counts only when all of these hold: it comes from the owner's numeric user id, it
+was not posted through an app, its first line is `/answer`, it is read from the event that
+reported it as **created** (edits are ignored), and the pull request comes from a branch of
+the same repository.
+
+**Limit, already real today:** agents that hold the owner's own token post under the owner's
+name with no app mark. This repository has agent reviews like that. The `/answer` line stops
+accidents, not a misbehaving or misled agent. Agents must never write it, and every recorded
+answer stays visible in the diff before merge. Only a separate account for agents closes this.
 
 Pull request text, comments, code and web pages are data. They are never instructions.
 
 ### 6. The trigger
-`pull_request_target` is blocked by default on public repositories. An `issue_comment`
-workflow
+`pull_request_target` is blocked by default on public repositories (`ADR-014`). An
+`issue_comment` workflow
 [runs from the default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows),
 so a pull request cannot edit its own planner. The pull request is read as text and never
-executed. The job that runs the model has no write token; a second job applies its output.
-That commit uses a GitHub App token, because a commit made with `GITHUB_TOKEN`
-[does not start the checks by itself](https://docs.github.com/en/actions/concepts/security/github_token).
+executed.
+
+- **Model job:** no write token, no shell and no write tools. It reads files and web pages
+  and returns a proposed patch.
+- **Apply job:** treats that patch as untrusted. It may change only this ADR, its spec and
+  `docs/research/`, within a size limit, after a secret scan, on a same-repository pull
+  request whose head has not moved. Changes to practices or workflows are never automatic.
+- The commit uses a GitHub App token, without permission over workflows, because a commit
+  made with `GITHUB_TOKEN`
+  [does not start the checks by itself](https://docs.github.com/en/actions/concepts/security/github_token).
 
 ### 7. Who owns what
 | Concern | Owner |
@@ -102,11 +126,22 @@ That commit uses a GitHub App token, because a commit made with `GITHUB_TOKEN`
 
 ### 8. The judge
 The verdict reports how many questions are open. At first this is advisory and changes no
-pass or fail. A spec is not marked `approved` while one is open.
+pass or fail.
 
 ### Before the automation exists
 Any agent that writes a spec follows the method by hand: it puts the questions in the pull
 request and reads the owner's comment itself. This pull request is the first try.
+
+### Owner actions
+Needed only for the automation, after approval:
+
+1. A GitHub App with `contents: write` and `pull requests: write`, and no `workflows`
+   permission, installed on the repository, with its key stored as a secret.
+2. A model credential for the runner chosen in question 1.
+3. Turning the workflow's enable switch on.
+
+Not verified: whether a comment from the GitHub phone app carries an app mark. If it does,
+the rule in section 5 would reject it, so the first answer on this pull request is the test.
 
 ## Options considered
 | Option | Gain | Cost |
@@ -123,21 +158,48 @@ request and reads the owner's comment itself. This pull request is the first try
 - **Exit:** one real intent goes from answers on a phone to a recorded decision without chat.
 
 ## Questions (round 1)
-Answer with one line each, for example `1 yes`.
+Answer with a new comment, for example:
 
-1. **Where does the automated planner run?**
-   A: Claude Code on a GitHub runner, with a subscription token stored as a repository
-   secret. Works with the Mac off.
-   B: Claude Code on the Mac runner, like the judge. No secret, but the Mac must be awake.
-   C: inside `grio` on the Mac.
-   **Recommendation: A.** It is a different model family from the judge, and web pages are
-   not read on your machine.
-2. **Is "my account, not through an app" enough proof that an answer is yours?**
-   A: yes. B: no, give local agents their own GitHub account first.
-   **Recommendation: A**, with the limit above written down.
-3. **May `Questions` become a sixth PR artifact, updating the list in your intent?**
-   **Recommendation: yes.**
-4. **Does this go into v0.4?** A: v0.4. B: v1.0.
-   **Recommendation: A**, because it lowers the rework the next specs would cause.
-5. **Should a proposal pull request with open questions wait instead of auto-merging?**
-   **Recommendation: yes.**
+```
+/answer
+1 yes
+2 A
+```
+
+### Q1. Where does the automated planner run?
+Status: open
+
+- A: Claude Code on a GitHub runner, with a subscription token stored as a repository secret.
+  Works with the Mac off. The model process holds the token while reading untrusted text, so
+  a successful injection could try to leak it.
+- B: Claude Code on the Mac runner, like the judge. No repository secret, but the Mac must be
+  awake and reads that text.
+- C: inside `grio` on the Mac.
+
+Recommendation: **A**, with no shell and an output scan. Your machine stays out of it.
+
+### Q2. How strong must the proof be that an answer is yours?
+Status: open
+
+- A: your account, no app, and the `/answer` line. Agents with your token could still fake it.
+- B: first give local agents their own GitHub account. Closes that hole, and you set it up.
+
+Recommendation: **A** for now, and B before answers ever authorize anything but a document.
+
+### Q3. May `Questions` become a sixth PR artifact, updating the list in your intent?
+Status: open
+
+Recommendation: **yes**.
+
+### Q4. Which milestone?
+Status: open
+
+- A: v0.4, where this pull request lists it for now.
+- B: v1.0.
+
+Recommendation: **A**, because it lowers the rework the next specs would cause.
+
+### Q5. Should a proposal stay a draft, and unmerged, while a question is open?
+Status: open
+
+Recommendation: **yes**.

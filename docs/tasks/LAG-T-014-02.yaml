@@ -4,7 +4,7 @@ spec: LAG-S-014
 milestone: LAG-M-V0.4
 repo: quilombo
 title: Parse owner answers and render the Questions artifact
-objective: Add a pure parser for numbered answers with the author rules of ADR-018, and a Questions artifact rendered from the open round of a proposal.
+objective: Add a pure parser for numbered answers with the author rules of ADR-018, and a Questions artifact, kept at pull request level, rendered from the open round of a proposal. First check whether a phone comment carries an app mark.
 executor_hint: claude
 acs:
   - AC-2
@@ -21,6 +21,7 @@ touch:
   - scripts/planner_answers.test.ts
   - scripts/pr_artifacts.ts
   - scripts/pr_artifacts.test.ts
+  - .github/copilot-instructions.md
 tests_frozen: []
 verify_commands:
   - mise run test
