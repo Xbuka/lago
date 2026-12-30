@@ -181,18 +181,18 @@ flowchart LR
 5. **Rust extensibility:** extend via data (schema/template/config) and external CLI/JSON
    processes. No in-process plugins/WASM/NIFs; embedded Lua (`mlua`) enters only if proven pain
    demands conditional config logic.
-7. **Independence (`docs/intent.md` §1):** GitHub is a trigger, not the owner of the logic.
+6. **Independence (`docs/intent.md` §1):** GitHub is a trigger, not the owner of the logic.
    A workflow only calls a command of ours, that command also runs without GitHub, and every
    model sits behind an adapter that accepts a local one.
 
-**Where decisions of 2026-12-30 fall short of principle 7** (facts, no decision is changed here):
+**Where current decisions fall short of principle 6** (facts, no decision is changed here):
 
 - `ADR-018`: the planner runs on a GitHub runner with a subscription token, is triggered by a
   pull request comment, and keeps its questions and answers in the pull request.
 - `ADR-014`: the proposal judge uses `agy` (Antigravity), a hosted model, and its pull request
   policy lives in CI.
-- `ADR-006`: calibrated Judge calls use the Gemini Decisions API, and the last step of the
-  Decision Ladder is a hosted frontier model.
+- `ADR-006`: calibrated Judge calls use the Gemini Decisions API, and low confidence or risk
+  escalates to a hosted frontier model.
 - `docs/intent.md` §3 and §4: live leases (Plane 2) and the review evidence (PR Artifacts)
   live on GitHub.
 
