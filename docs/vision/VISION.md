@@ -10,7 +10,7 @@ related:
   - docs/intent.md
   - docs/vision/LORE.md
 created: 2026-12-28
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Ideal Vision — Boiuna (`Xbuka`)
@@ -181,6 +181,20 @@ flowchart LR
 5. **Rust extensibility:** extend via data (schema/template/config) and external CLI/JSON
    processes. No in-process plugins/WASM/NIFs; embedded Lua (`mlua`) enters only if proven pain
    demands conditional config logic.
+6. **Independence (`docs/intent.md` §1):** GitHub is a trigger, not the owner of the logic.
+   A workflow only calls a command of ours, that command also runs without GitHub, and every
+   model sits behind an adapter that accepts a local one.
+
+**Where current decisions fall short of principle 6** (facts, no decision is changed here):
+
+- `ADR-018`: the planner runs on a GitHub runner with a subscription token, is triggered by a
+  pull request comment, and keeps its questions and answers in the pull request.
+- `ADR-014`: the proposal judge uses `agy` (Antigravity), a hosted model, and its pull request
+  policy lives in CI.
+- `ADR-006`: calibrated Judge calls use the Gemini Decisions API, and low confidence or risk
+  escalates to a hosted frontier model.
+- `docs/intent.md` §3 and §4: live leases (Plane 2) and the review evidence (PR Artifacts)
+  live on GitHub.
 
 ## 4. Distributed Guardrails & Anti-Slop Model (Ratchet on Diff)
 
@@ -269,4 +283,4 @@ frontier-token bloat:
 | **`v0.2`** | `capoeira` local engine ($0), `paje` paired bench/autoresearch, Secrets Port/Adapter | Parity preserved; 1 real A/A + keep/discard run; `secrets run` active |
 | **`v0.3`** | `escarlate` ACP (`hugo` + `grio` OTP), 3 real retries, async escalation | 1 full autonomous ADLC cycle ending in human-merged PR with cost |
 | **`v0.4`** | `tempo/palavras` (`Laya`/SLMs/RAG/OKF), `bootstrap` (code+infra), first deploy | Measured routing savings; < 15 min stack onboarding; live smoke + OTel |
-| **`v1.0`** | Full Boiuna Ideal Vision (dogfood + 1 external consulting-style repo) | Sustained improvement in >= 1 north-star metric; swap-tested borders |
+| **`v1.0`** | Full Boiuna Ideal Vision (dogfood + 1 external consulting-style repo) | Sustained improvement in >= 1 north-star metric; swap-tested borders; 1 full cycle without external services |
