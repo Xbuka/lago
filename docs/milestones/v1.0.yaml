@@ -44,8 +44,9 @@ nfr_tradeoffs:
 specs:
   - LAG-S-008
   - LAG-S-009
+  - LAG-S-013
 status: planned
 related:
   - docs/vision/VISION.md
   - docs/intent.md
-updated: "2026-12-29"
+updated: "2026-12-30"

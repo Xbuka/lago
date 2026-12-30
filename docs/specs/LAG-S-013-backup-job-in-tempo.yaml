@@ -1,0 +1,39 @@
+schema_version: spec/1
+id: LAG-S-013
+repo: lago
+app: brain
+milestone: LAG-M-V1.0
+title: Move the backup split and upload job to tempo
+why: ADR-015 narrowed hkit, so the chapeleira placement of backup phases 2 and 3 in ADR-011 no longer holds.
+delivery: implemented-unverified
+risk_class: low
+owner_only: false
+depends_on:
+  - LAG-S-009
+in_scope:
+  - Add ADR-017 amending the implementation plan of ADR-011 and point ADR-011 to it
+out_of_scope:
+  - Any code, OpenTofu, workflow or cloud resource
+anchors:
+  - path: docs/adr/ADR-017-backup-job-lives-in-tempo.md
+    symbol: LAG-ADR-017
+    kind: section
+verify_layers:
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: contract
+    statement: ADLC contracts validate with ADR-017, LAG-S-013 and LAG-T-013-01 in place
+    oracle: validate_adlc.ts exits 0
+    recipe: bun ../quilombo/scripts/validate_adlc.ts .
+    threshold: "0 errors"
+  - id: AC-2
+    layer: security
+    statement: No secret, account identifier, bucket name or local path is added
+    oracle: gitleaks returns zero findings
+    recipe: mise run secret-scan
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-013-01
+updated: "2026-12-30"

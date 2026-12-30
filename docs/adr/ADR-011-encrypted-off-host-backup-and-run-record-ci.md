@@ -19,6 +19,8 @@ related:
 
 **Amended by `ADR-012` (2026-12-29):** signature placement, quarantine, caps, SQLite handling, splitting, retention, restore drills and the storage provider, now OCI. Where the two differ, `ADR-012` holds.
 
+**Amended by `ADR-017` (2026-12-30):** phases 2 and 3 are delivered in `tempo`, not in `chapeleira`.
+
 ## Context
 - Raw agent sessions live only in each agent's own store on the Mac, and `hook_events.jsonl` lives in each checkout's `.storage/`. Losing the disk loses the input of evaluation and self-improvement.
 - Local `run_record/1` files also live on the Mac, outside Git. Hosted runners cannot read them, so `tempo` runs Gold conservation on a self-hosted runner (`TEM-S-013`, `mac-medallion.yml`, off until a repository variable enables it). The scheduled `evidence-gitops` workflow runs on a hosted runner but ingests only a record it creates itself.
