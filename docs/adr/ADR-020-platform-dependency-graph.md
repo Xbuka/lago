@@ -2,9 +2,9 @@
 type: ADR
 id: LAG-ADR-020
 title: "ADR-020: One Generated Dependency Graph of the Platform, Kept in lago"
-description: "Proposal: extract the dependencies of the seven repos, declare only what cannot be extracted, keep the generated graph in lago through a GitOps flow, and use it to pick the end-to-end tests of a change."
+description: "Extract the dependencies of the seven repos, declare only what cannot be extracted, keep the generated graph in lago through a GitOps flow, and use it to pick the end-to-end tests of a change."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-30
 tags: [adr, control-plane, acp, dependency-graph, gitops, testing]
 related:
@@ -17,7 +17,8 @@ related:
 # ADR-020: One Generated Dependency Graph of the Platform, Kept in `lago`
 
 ## Status
-**Proposed (2026-12-30).** Nothing is built. Research is in
+**Accepted (2026-12-30)** by the owner, who took every recommendation of round 1. Nothing is
+built. Research is in
 [`docs/research/control-plane.md`](../research/control-plane.md).
 
 ## Context
@@ -30,7 +31,7 @@ Some dependencies are visible in files (workflow pins, path dependencies, contra
 `depends_on`, OpenTofu references). Others exist only at run time (`grio` and `tempo` calling
 `hkit`) and no extractor will find them reliably.
 
-## Decision (proposed)
+## Decision
 
 ### 1. A graph with two kinds of edge
 Nodes are repos, components, contracts, infrastructure, pipelines, **flows** (a behaviour a
@@ -106,7 +107,7 @@ diagram already gets wrong. C is rejected for now; `grio` can later read the sam
   tests; drifted copies and old pins become visible (intent metrics 1 and 3).
 - **Degrades:** one more generated file to keep fresh, and a wrong or missing edge can skip a
   test. Rules 2 to 4 above limit that; they do not remove it.
-- **Also changes:** if graph-only pull requests merge by themselves (question 3), `REVIEW.md`
+- **Also changes:** graph-only pull requests merge by themselves (question 3), so `REVIEW.md`
   and the `v0.4` milestone must record that exception before the workflow turns auto-merge on.
 - **Rollback:** turn the workflow off and run every end-to-end test.
 
@@ -118,11 +119,14 @@ with its key stored as a secret. Agents cannot do this.
 
 ## Questions (round 1)
 
-Answer in one new comment on the pull request: first line `/answer`, then one line per
-question, for example `1 yes`.
+The owner answered all five in chat on 2026-12-30: take the recommendations if the
+proposal judge approves the proposal with them. The judge passed this ADR and `LAG-S-017`
+with no critical point
+([run](https://github.com/Xbuka/lago/actions/runs/52763270904), second attempt).
 
 ### Q1. Where are the edges that cannot be extracted declared?
-Status: open
+Status: answered
+Answer: A, one file in `lago`, given in chat on 2026-12-30.
 
 - A: one file in `lago` with every run-time call and flow.
 - B: one descriptor file in each code repo, as a software catalog does.
@@ -131,7 +135,8 @@ Recommendation: **A**, one place to review and code repos stay lean. The cost is
 change and its declaration travel in two pull requests.
 
 ### Q2. How does the generated graph reach the platform?
-Status: open
+Status: answered
+Answer: A, a scheduled `lago` workflow that opens a pull request, given in chat on 2026-12-30.
 
 - A: a scheduled `lago` workflow pulls the repos and opens a pull request with the new graph.
 - B: it is not committed; every job that needs it generates it, and it is published as a pull request artifact.
@@ -141,14 +146,16 @@ Recommendation: **A**, it is the GitOps flow you described, with history in Git.
 GitHub App token so the checks start on that pull request, which is an owner action.
 
 ### Q3. May a pull request that changes only the generated graph merge by itself when every gate is green?
-Status: open
+Status: answered
+Answer: yes, given in chat on 2026-12-30.
 
 Recommendation: yes, because it only records what is already on `main`, and asking you each
 time would add an intervention per change. Declared edges and the generator stay merged by
 you. This would be a second exception to the merge rule, after dependency updates.
 
 ### Q4. What does the first version cover?
-Status: open
+Status: answered
+Answer: A, our own dependencies, given in chat on 2026-12-30.
 
 - A: our own dependencies (repos, components, contracts, pipelines, infrastructure, flows); third-party packages stay with Renovate and the lockfiles.
 - B: also every third-party package, read from the lockfiles.
@@ -157,7 +164,8 @@ Recommendation: **A**, it answers which behaviour to test; B adds many nodes and
 Renovate already tracks.
 
 ### Q5. Which milestone?
-Status: open
+Status: answered
+Answer: A, `v0.4`, given in chat on 2026-12-30.
 
 - A: `v0.4`.
 - B: `v1.0`.

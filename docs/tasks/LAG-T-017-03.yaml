@@ -4,7 +4,7 @@ spec: LAG-S-017
 milestone: LAG-M-V0.4
 repo: lago
 title: Keep the graph current through a pull request
-objective: Add a scheduled and manual workflow that pulls main of the public repos, runs the generator from a pinned quilombo commit and opens a pull request when the graph changed, using the GitHub App that the owner creates first. Add a test of the workflow file. Only if the owner accepts question 3 of ADR-020, record the auto-merge exception in REVIEW.md and the v0.4 milestone and turn auto-merge on.
+objective: Add a scheduled and manual workflow that pulls main of the public repos, runs the generator from a pinned quilombo commit and opens a pull request when the graph changed, using the GitHub App that the owner creates first. Add a test of the workflow file. Record the auto-merge exception that the owner accepted in ADR-020 (question 3) in REVIEW.md and the v0.4 milestone, then turn auto-merge on for graph-only pull requests.
 executor_hint: claude
 acs:
   - AC-5
