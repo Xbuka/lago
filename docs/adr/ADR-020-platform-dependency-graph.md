@@ -119,6 +119,47 @@ with its key stored as a secret. Agents cannot do this. The workflow merges its 
 graph-only pull request by its exact head commit and does not use GitHub auto-merge, which
 would stay on after a later push.
 
+## Later: a code graph of every service (owner's ideas, not built)
+The owner finds the scope above right for now and wants the graph to grow later:
+
+- Parse the code of every service (AST), follow each flow, and read from what a flow takes in
+  and puts out which services it depends on, internal and third-party, kept in the control plane.
+- Two levels: the summary (services, flows, dependencies) in the control plane, and the full
+  detail local, for agents, so they read symbols instead of whole files and specs cite no
+  line numbers.
+- The local detail follows file changes without blocking the work.
+
+### What exists today
+`pixies` in `chapeleira` already parses one repo at a time, on demand, read from its code:
+
+| Command | Gives | Languages | Refresh |
+| --- | --- | --- | --- |
+| `viny symbols`, `body`, `callers` | symbols, signatures, bodies and callers, without line numbers | Rust, Python, JavaScript, TypeScript | parses again on every call |
+| `graph` | file to import edges | the same, plus Elixir and Go by line matching | `--incremental` parses only changed files |
+| `intel --impact` | files affected by a change, linking HTTP routes to their callers | routes in Python, JavaScript, TypeScript | cache by content hash |
+| `symbol-map` | a symbol index written for the agent | Rust, Python, JavaScript, TypeScript | generated at setup, not on change |
+
+Missing for flows with inputs and outputs: following a flow from its entry to its exits,
+outputs other than HTTP (database, queue, process), Rust routes, Elixir and Go syntax trees,
+and anything across repos.
+
+Static reading cannot see addresses that come from configuration or the environment, dynamic
+calls or what exists only as infrastructure. The declared file, OpenTofu and runtime traces
+have to complete it.
+
+### Where the data would live (proposed)
+- `lago` keeps the generated summary and the declared edges, as above.
+- The full detail is derived from each commit and stays out of Git.
+- The repos are public (ADR-002), so the summary names services and third parties and never an
+  address, host or port (`intent.md` §4).
+- The local level refreshes when queried, parsing only files whose content hash changed. No
+  watcher; background work only if a measurement shows it is slow.
+
+### To decide before building
+- ADR-015 freezes `viny` until its use is measured, and `viny` is the symbol level of this idea.
+- Question 4 left third-party packages out of version 1. Third-party services called at run
+  time would be new scope, and section 5 still rules out a service or database for the graph.
+
 ## Questions (round 1)
 
 The owner answered all five in chat on 2026-12-30: take the recommendations if the
