@@ -3,23 +3,25 @@ id: LAG-S-010
 repo: lago
 app: brain
 milestone: LAG-M-V0.4
-title: Judge architecture proposals in CI with Gemini and the saci rubric
+title: Judge architecture proposals with agy on the Mac and the saci rubric
 why: A proposal should get an independent verdict without depending on a local session.
 delivery: implemented-unverified
 risk_class: high
 owner_only: false
 depends_on: []
 in_scope:
-  - Call the reusable proposal judge for ADR and spec pull requests
+  - Judge ADR and spec pull requests from a scheduled script on the Mac
+  - Remove the CI caller of the proposal judge
   - Publish the verdict as a pull request comment and the proposal-judge commit status
   - Amend ADR-006 for this advisory-until-required automatic run
 out_of_scope:
-  - Rulesets, repository settings and the API key, which belong to the owner
+  - Rulesets, repository settings, installation on the Mac and the agy login, which belong to the owner
   - Judging code or documents other than ADRs and specs
 anchors:
-  - path: .github/workflows/proposal-judge.yml
-    symbol: proposal-judge
-    kind: file_new
+  - repo: tempo
+    path: src/tempo_data/saci/poll.py
+    symbol: poll
+    kind: function
 verify_layers:
   - contract
   - security
@@ -32,9 +34,9 @@ acs:
     threshold: "0 errors"
   - id: AC-2
     layer: security
-    statement: The judge never checks out pull request code and fails when the API cannot decide
-    oracle: proposal judge tests in tempo and review of the reusable workflow
-    recipe: uv run pytest -q tests/test_saci_proposal.py
+    statement: The judge reads only proposal text, ignores forks and never approves when agy cannot decide
+    oracle: proposal judge tests in tempo 
+    recipe: uv run pytest -q tests/test_saci_proposal.py tests/test_saci_poll.py
     threshold: "0 failures"
 tasks:
   - LAG-T-010-01
