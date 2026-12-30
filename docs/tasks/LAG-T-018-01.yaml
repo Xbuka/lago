@@ -3,22 +3,23 @@ id: LAG-T-018-01
 spec: LAG-S-018
 milestone: LAG-M-V0.4
 repo: quilombo
-title: Ignore app-posted owner reviews in the gate
-objective: Make trustedReviews skip a review comment from an owner login that was posted through a GitHub App, with offline tests.
+title: Declare the agent account as a collaborator with write
+objective: After the owner creates the account, add it with push permission to each managed repository, taking the login from a variable that declares nothing while empty.
 executor_hint: claude
 acs:
-  - AC-2
+  - AC-1
 anchors:
-  - path: scripts/pr_artifacts_check.ts
-    symbol: trustedReviews
-    kind: function
+  - path: infra/github/collaborators.tf
+    symbol: agent
+    kind: file_new
 touch:
-  - scripts/pr_artifacts_check.ts
-  - scripts/pr_artifacts_check.test.ts
+  - infra/github/collaborators.tf
+  - infra/github/variables.tf
+  - infra/github/README.md
 tests_frozen: []
 verify_commands:
-  - bun test scripts/pr_artifacts_check.test.ts
+  - tofu -chdir=infra/github validate
   - mise run secret-scan
-done_when: The new tests pass and the change is merged before any caller workflow is enabled.
-max_diff_lines: 80
+done_when: The plan of the pull request shows only new collaborators, all with push.
+max_diff_lines: 60
 updated: "2026-12-30"

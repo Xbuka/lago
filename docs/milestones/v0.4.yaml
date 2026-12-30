@@ -23,7 +23,7 @@ in_scope:
   - Guided bootstrap CLI/skill for new code and infra stacks with NFR trade-offs and Legacy SoT modes
   - Automatic dependency updates held to the same proofs as any change (LAG-S-012, ADR-016)
   - Planner that researches, proposes options and asks the owner in the pull request (LAG-S-014, ADR-018)
-  - Agent pull requests opened by a GitHub App so the owner can approve them (LAG-S-018, ADR-021)
+  - Agents use their own GitHub account so the owner can approve their pull requests (LAG-S-018, ADR-021)
   - First real service deploy via quilombo reusable CI/CD with smoke test, OTel export, and rollback rehearsal (deploy_smoke_receipt/1)
 out_of_scope:
   - Unverified vendor lock-in outside Ports & Adapters
@@ -62,5 +62,5 @@ related:
   - docs/adr/ADR-010-ec2-live-target-cloud-run.md
   - docs/adr/ADR-016-automatic-dependency-updates.md
   - docs/adr/ADR-018-planner-research-and-questions.md
-  - docs/adr/ADR-021-agent-pull-requests-under-an-app.md
+  - docs/adr/ADR-021-agents-use-their-own-github-account.md
 updated: "2026-12-30"
