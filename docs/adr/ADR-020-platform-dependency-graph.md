@@ -60,7 +60,7 @@ line number:
 The generator writes a machine file (`docs/graph/generated/platform.json`,
 `dependency_graph/1`) and a Mermaid view (`docs/graph/generated/platform.md`), with the
 commit of each repo it read. The declared edges stay outside that folder, in
-`docs/graph/flows.yaml`. It lives in `quilombo` beside `status.ts`; contracts, schema and
+`docs/graph/flows.yaml`. The generator lives in `quilombo` beside `status.ts`; contracts, schema and
 declared edges live in `lago`.
 
 ### 3. GitOps into `lago`
@@ -115,7 +115,8 @@ diagram already gets wrong. C is rejected for now; `grio` can later read the sam
 
 Needed before the `lago` workflow can open its pull request (option A of question 2): a
 GitHub App with write access to contents and pull requests on `lago` only, installed there,
-with its key stored as a secret. Agents cannot do this.
+with its key stored as a secret. Agents cannot do this. Auto-merge is already allowed on
+`lago`; the workflow turns it on only for its own graph-only pull request.
 
 ## Questions (round 1)
 
