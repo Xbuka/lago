@@ -128,6 +128,9 @@ The owner finds the scope above right for now and wants the graph to grow later:
   detail local, for agents, so they read symbols instead of whole files and specs cite no
   line numbers.
 - The local detail follows file changes without blocking the work.
+- The index comes from a light, incremental parser, not from language servers, which the owner
+  finds heavy. A language server is used on demand at most. `pixies` already parses this way,
+  with `tree-sitter`.
 
 ### What exists today
 `pixies` in `chapeleira` already parses one repo at a time, on demand, read from its code:
