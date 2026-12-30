@@ -1,10 +1,10 @@
 ---
 type: ADR
 id: LAG-ADR-015
-title: "ADR-015: Narrow hkit to Policy and Evidence, and Do Not Build a Platform CLI"
+title: "ADR-015: Narrow hkit to Policy and Evidence, Rename It pixies, and Do Not Build a Platform CLI"
 description: "Proposal: keep the handmade harness only where agent hosts cannot do the job, move the rest to the repo that owns it, and use mise tasks as the platform command surface."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-30
 tags: [adr, harness, hkit, chapeleira, platform-cli, golden-path]
 related:
@@ -13,10 +13,10 @@ related:
   - docs/vision/LORE.md
 ---
 
-# ADR-015: Narrow `hkit` to Policy and Evidence, and Do Not Build a Platform CLI
+# ADR-015: Narrow `hkit` to Policy and Evidence, Rename It `pixies`, and Do Not Build a Platform CLI
 
 ## Status
-**Proposed (2026-12-30).** Nothing here is implemented. It needs the owner's decision.
+**Accepted (2026-12-30)** by the owner. Nothing is implemented yet.
 
 ## Context
 The **handmade harness** is the layer of rules, hooks, gates, skills and adapters written
@@ -84,27 +84,41 @@ where providers do not already offer the capability.
 [Team Topologies](https://teamtopologies.com/key-concepts-content/what-is-a-thinnest-viable-platform-tvp)
 calls this the thinnest viable platform, which can be a wiki page.
 
-## Decision (proposed)
+## Decision
 
 ### 1. The handmade harness stays, and gets smaller
 A rule lives at the first layer that can hold it: host permissions and sandbox, then
 linters and compilers, then git hooks and CI, and only then an `hkit` hook.
 
-| Area | Proposal |
+| Area | Decision |
 | --- | --- |
 | `capi` rules hosts cannot express (read-only sources, secret in argv, hook bypass, frozen tests) | keep, thin |
 | `caimana` `verify`, receipts, `run_record/1` | keep; this is the core |
-| `indio` read-from-`main` | keep; drop its second validator once `quilombo`'s covers it |
+| `indio` read-from-`main` | keep |
 | `viny` | freeze until its use is measured |
-| `autoresearch`, model proposer | move to `paje` if `paje` lacks it, then delete |
-| `route` | move to `tempo` with its callers |
-| `run wrap`, run lifecycle | `grio` owns it; delete after callers move |
-| cost and token collection from transcripts | replace with host OpenTelemetry into `tempo` |
-| bot curation, process profiler, adapters for hosts not in use | delete |
+| Extras: model routing, autoresearch and its model proposer, run lifecycle (`run wrap`), bot curation, process profiler, cost collection | remove now, one pull request per group |
+
+A command with a caller elsewhere (today `tempo` calls `route` and `run wrap`) is removed
+only after the caller has moved.
 
 Secret scanning does not depend on `hkit`: it is `gitleaks` in git hooks and CI.
 
-### 2. No platform CLI now
+### 2. One implementation, shared as a released binary
+Copies are replaced by the released program, pinned by version and verified by checksum:
+
+- `quilombo` uses it instead of its own `run_record/1` and contract validation scripts.
+- `paje` uses it instead of its copy of the frozen-test and RED rules.
+
+Each copy is deleted only after a parity test; where behaviour differs, the difference is
+reported and one is chosen. `chapeleira` CI keeps testing the code of the pull request, not
+the last release. A macOS build is added to the release, which today is Linux only. A case
+that cannot switch is recorded with its reason.
+
+### 3. The program is named `pixies`
+`hkit` is renamed to `pixies`; `capi`, `viny`, `caimana` and `indio` remain its four parts.
+`hkit` stays as a temporary alias so callers and installed hooks keep working.
+
+### 4. No platform CLI now
 The command surface already exists. Make it uniform instead of wrapping it:
 
 - **Same verbs in every repo** through `mise` tasks: `mise install`, then `mise run check`.
@@ -112,7 +126,7 @@ The command surface already exists. Make it uniform instead of wrapping it:
   `escarlate` do not.
 - **New repo:** the existing `quilombo` bootstrap script.
 - **Shared pipelines:** `quilombo` reusable workflows. **Pull requests and issues:** `gh`.
-- `hkit` stays a tool these tasks call. It is not the platform's front door.
+- `pixies` stays a tool these tasks call. It is not the platform's front door.
 
 **Revisit when** a weekly task needs state from several repos that `mise` and `gh` cannot
 provide, or onboarding an external repo takes more than 15 minutes because of command
@@ -121,7 +135,7 @@ sprawl.
 ## Options considered
 | Option | Gain | Cost |
 | --- | --- | --- |
-| **A. Narrow `hkit`, no new CLI (proposed)** | less code to keep, one owner per capability | several pull requests in `chapeleira`, `tempo`, `paje` and `escarlate`; callers must move first |
+| **A. Narrow `hkit`, no new CLI (chosen)** | less code to keep, one owner per capability | several pull requests in `chapeleira`, `tempo`, `paje` and `escarlate`; callers must move first |
 | B. Keep `hkit` as is and fix precision | no migration | keeps about 68k lines of Rust and the overlaps |
 | C. Retire `hkit`; host hooks plus small scripts | least upkeep | loses receipts and `run_record/1`, which the intent's metrics need; `grio` and `tempo` must be rewritten against something else |
 | D. One `boiuna` CLI over everything | a single entry point to show | a new product to build, release and document, wrapping `mise` and `gh`, for one user |
@@ -137,7 +151,7 @@ Each removal is its own pull request and can be reverted. The last release befor
 first removal stays published.
 
 ## Exit criteria
-- `grio` and `tempo` tests pass against the narrowed `hkit`.
+- `grio` and `tempo` tests pass against the narrowed program.
 - No capability in the overlap table has two implementations.
 - `mise run check` works in all 7 repos.
 - `run_record/1` is still produced, and the metrics of `intent.md` §2 do not get worse.
