@@ -18,7 +18,8 @@ touch:
   - infra/github/variables.tf
 tests_frozen: []
 verify_commands:
+  - tofu -chdir=infra/github validate
   - mise run secret-scan
-done_when: The account has two-factor sign-in, its tokens expire and reach only the agent repositories, cloud and Mac pull requests are authored by it, its bypass is refused and the owner merges a needs-owner pull request without bypass.
+done_when: The account has two-factor sign-in, its tokens expire and reach only the agent repositories, cloud and Mac pull requests are authored by it, GITOPS_TOKEN is unset or belongs to it, its bypass is refused and the owner merges a needs-owner pull request without bypass.
 max_diff_lines: 20
 updated: "2026-12-30"

@@ -53,8 +53,8 @@ per person, used only for automation
 ([terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)).
 
 ### 2. Write, never admin
-It is a collaborator with **write** on the repositories agents work in, declared in
-`quilombo/infra/github`. It cannot bypass the ruleset and it is in no `CODEOWNERS` line.
+It is a collaborator with **write** on the repositories agents work in, today every repository
+managed by `quilombo/infra/github`, and is declared there. It cannot bypass the ruleset and it is in no `CODEOWNERS` line.
 
 ### 3. Agents hold only that account
 Claude cloud sessions are connected to it in place of the owner's account. Agents on the Mac
@@ -68,7 +68,8 @@ the pull request author, and `/answer` already counts only from the owner's user
 account can approve pull requests of others (the owner's, Renovate's), but the gate's owner
 approval counts only the owner's login and the account is in no `CODEOWNERS` line. Its review
 comments on those pull requests count as a trusted review, as agent comments on Renovate pull
-requests already do.
+requests already do. `lago` and `quilombo` require no approval count today; if a ruleset ever does,
+this account's approval would count toward it.
 
 ## Limits
 - On the Mac the separation is a convention while agents run as the owner's macOS user,
@@ -101,7 +102,8 @@ for that reason.
 Open pull requests keep their author; reopen the ones that still need his approval.
 
 ## Rollback
-Reconnect Claude and the Mac to the owner's account and remove the collaborator.
+Reconnect Claude and the Mac to the owner's account, restore `GITOPS_TOKEN` if it was
+replaced, revoke the machine account's tokens and remove the collaborator.
 
 ## Exit criteria
 - A pull request from a cloud session is authored by the machine account and its checks run.

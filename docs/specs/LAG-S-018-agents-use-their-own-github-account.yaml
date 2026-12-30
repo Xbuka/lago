@@ -36,7 +36,7 @@ acs:
     layer: acceptance
     statement: A pull request from an agent is authored by the machine account, its checks run, and the owner approves and merges it without bypass
     oracle: the pull request timeline and the token settings
-    recipe: run one needs-owner pull request end to end from a cloud session and one pull request from the Mac, and read the account's two-factor and token expiry and scope settings
+    recipe: run one needs-owner pull request end to end from a cloud session and one pull request from the Mac, read the account's two-factor and token expiry and scope settings, and have the owner confirm that GITOPS_TOKEN is unset or belongs to the account
     threshold: "0 bypass merges, 0 agent pull requests authored by the owner"
 tasks:
   - LAG-T-018-01
