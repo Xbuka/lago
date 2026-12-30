@@ -38,6 +38,8 @@ The workflow comes from `main` (`workflow_run`, because GitHub blocks `pull_requ
 - A separate, non-admin macOS user with only the `agy` login. It keeps a hostile job away from the owner's private files, not from the network. That user's session probably has to be logged in for `agy` to read its login; not verified.
 - A public repository lets any workflow, including one added by a fork pull request, ask for the runner. Before registering it, require approval for all external contributors. The workflow cannot enforce this.
 
+- The runner is registered on `lago` and `quilombo` under a separate macOS user. The switch is the `enabled` input of the caller workflow, not a repository variable.
+
 ## What Is Left to Change
 1. Move the canonical rubric (`evals/saci/rubric.json`) and add a verdict schema to `lago`; `tempo` keeps a mirror checked in CI, and keeps the gold set.
 2. Make `saci` print what `grio` reads (`verdict`, `confidence`, `reason`, `model`). `agy` reports no confidence, so this needs a rule before `grio` can gate on it.
