@@ -1,7 +1,8 @@
 name: proposal-judge
 
 # Runs from `main` (pull_request_target), so a PR cannot edit its own judge.
-# The status `proposal-judge` is set on every PR; only ADR and spec changes call the model.
+# The status `proposal-judge` is set on every PR; only ADR and spec changes reach the Mac runner,
+# and only while the repository variable PROPOSAL_JUDGE_ENABLED is `true`.
 
 on:
   pull_request_target:
@@ -18,5 +19,4 @@ concurrency:
 
 jobs:
   proposal-judge:
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@d387b318537b719232c3892d1f3125e9beeb90ca
-    secrets: inherit
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@43f1bdfc796d80b912d8d959bee1c5b260fa6cec

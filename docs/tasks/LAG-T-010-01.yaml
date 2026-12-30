@@ -23,6 +23,6 @@ tests_frozen: []
 verify_commands:
   - bun ../quilombo/scripts/validate_adlc.ts .
   - mise run secret-scan
-done_when: A proposal pull request receives the proposal-judge status from a real Gemini answer.
+done_when: A proposal pull request receives the proposal-judge status from a real agy answer.
 max_diff_lines: 250
 updated: "2026-12-30"
