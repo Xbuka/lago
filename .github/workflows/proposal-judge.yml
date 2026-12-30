@@ -6,7 +6,7 @@ name: proposal-judge
 
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
@@ -14,9 +14,11 @@ permissions:
   statuses: write
 
 concurrency:
-  group: proposal-judge-${{ github.event.pull_request.number }}
+  group: proposal-judge-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && github.event.changes.base == null }}
   cancel-in-progress: true
 
 jobs:
   proposal-judge:
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@43f1bdfc796d80b912d8d959bee1c5b260fa6cec
+    # An edit matters only when it changes the base branch.
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@563b810ccfc2be3bb118354025438b0363cfeef8
