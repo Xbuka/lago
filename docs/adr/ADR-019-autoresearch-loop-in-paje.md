@@ -4,7 +4,7 @@ id: LAG-ADR-019
 title: "ADR-019: Move the Proven Autoresearch Loop to paje"
 description: "The loop that ran in llm-homelab is the base; this decides where its parts live and how it is adapted to capoeira."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-30
 tags: [adr, autoresearch, paje, capoeira, loop]
 related:
@@ -16,7 +16,8 @@ related:
 # ADR-019: Move the Proven Autoresearch Loop to `paje`
 
 ## Status
-**Proposed (2026-12-30).** Questions below are open. Nothing is built.
+**Accepted (2026-12-30)** by the owner, who took both recommendations, on the condition that the
+judge approves them. Nothing is built.
 
 ## Context
 The autoresearch loop works: it ran unattended on the Mac from `llm-homelab`, which is now a
@@ -25,7 +26,7 @@ has part of the bench code, and the supervisor was removed from `chapeleira` fol
 `ADR-015`, which names `paje` as the owner of autoresearch. Nothing in `Xbuka` can run it.
 Runs, lessons and the state of each part: `docs/research/autoresearch-loop.md`.
 
-## Decision (proposed)
+## Decision
 The working loop is the base; it is adapted, not redesigned.
 
 1. **Loop in `paje`.** Port the supervisor to Bun/TS as a command, with its fixtures as the
@@ -35,8 +36,10 @@ The working loop is the base; it is adapted, not redesigned.
    carries no harness logic (`PAJ-S-006`).
 3. **Same proof as before.** The port counts only when the replay patches give `KEEP`,
    `REVERT`, `REVERT`, `SCOPE` on two runs against `capoeira`. Then the local model runs.
-4. **Improve where the runs showed a need:** cheap checks first, hotspot targets, an
-   end-to-end confirmation before a kept change is promoted, and no Python.
+4. **Improve where the runs showed a need:** cheap checks first, hotspot targets, a long
+   hypothesis truncated instead of rejected, a non-greedy proposer, an end-to-end confirmation
+   before a kept change is promoted, and no Python. The Mac workflow and the GPU clock reader,
+   ported to Bun/TS, live in `paje` (`PAJ-S-006`).
 
 Kept from the working setup: local model as proposer, mandatory macOS sandbox, one GPU job
 at a time, no token in the loop, and `autoresearch/*` pull requests merged by the owner.
@@ -61,7 +64,9 @@ engine now changes in `capoeira`.
 ## Questions (round 1)
 
 ### Q1. Where does the loop live?
-Status: open
+Status: answered
+Answer: A, in chat on 2026-12-30: the owner said to approve everything with the recommendations
+if the judge approves, and that this covers autoresearch.
 
 - A: in `paje`, with the supervisor ported to TypeScript.
 - B: in `capoeira`, copied as it ran, with the Rust supervisor restored.
@@ -71,7 +76,8 @@ Recommendation: **A**, because it keeps the decision already made in `ADR-015` a
 fixtures can prove the port behaves the same.
 
 ### Q2. Which milestone?
-Status: open
+Status: answered
+Answer: A, in the same chat message.
 
 - A: `v1.0`.
 - B: `v0.4`.
