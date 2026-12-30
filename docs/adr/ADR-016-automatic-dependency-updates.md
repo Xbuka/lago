@@ -16,8 +16,8 @@ related:
 # ADR-016: Automatic Dependency Updates Under the Same Gates as Any Change
 
 ## Status
-**Accepted (2026-12-30)** by the owner, who also approved starting `LAG-S-012`. Nothing is
-implemented yet.
+**Accepted (2026-12-30)** by the owner, who also approved starting `LAG-S-012`. The gate
+(`LAG-T-012-03`) and the reviewer run in `quilombo` and `lago`; see Implementation notes.
 
 ## Context
 Nothing in `Xbuka` opens a pull request when a dependency releases a new version.
@@ -48,7 +48,7 @@ agent may also open an update pull request. Both pass the same gates.
 owner. Rollout order, so that nothing gets stuck halfway:
 
 1. Make tests required where they are missing.
-2. Run the automatic reviewer (`escarlate` suggested).
+2. Run the automatic reviewer (`tempo` code, run by `quilombo` CI).
 3. Require all four in the rule, then add `pr-artifacts` to the required checks.
 
 Renovate is turned on after step 3.
@@ -110,6 +110,19 @@ included).
 
 Today's release scripts only map a milestone to `x.y.0`, so patch releases need a later
 change. A check that enforces the commit format is not part of this proposal.
+
+## Implementation notes
+- The reviewer is `tempo-review-pr`, called by `quilombo` from `workflow_run`, because GitHub
+  blocks `pull_request_target` in public repositories.
+- The gate reads each trusted reviewer's latest verdict for the HEAD SHA. `approve` passes,
+  `needs the owner` also needs the owner's approval, `changes requested` fails. One
+  reviewer's approval does not lift another's objection.
+- The owner cannot approve their own pull request, so a `needs-owner` pull request under
+  their account is merged with the ruleset bypass.
+- A wrong verdict or a reviewer outage does not block for good: the owner merges with the
+  ruleset bypass, or a person with write access posts the review.
+- The reviewer job fails closed after 30 minutes or on a change too large to review.
+- The reviewer needs a runner labelled `agy-judge` registered for each repo that calls it.
 
 ## Narrow exception to the merge rule
 Small dependency updates merge with no person looking, after step 3 and with all four
