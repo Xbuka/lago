@@ -53,6 +53,7 @@ The owner wants judges to use a System One classifier, to judge better for much 
 - The local model is reached through `capoeira` on loopback, never through Ollama, which ADR-006 prohibits.
 - Jev answers with labels only, so a finding still needs a model. Jev needs its own key, which belongs to the owner.
 - The local review uses the Mac's GPU, so it waits its turn behind other GPU jobs.
+- First measurement, reported by the owner's Mac and not reproduced in CI: the Qwen model served by `capoeira` reviewed 8 pull requests and agreed with `agy` on 4 (3 when run with reasoning). It approved nothing that should have been refused, but 3 of the 3 `important` findings checked were false. To try: Jev filters the findings, measured once there is a key.
 - Quality is measured before any switch: run the pair on the `saci` gold set and on past pull requests, next to the current reviewer. It approves nothing on its own until the owner signs off the gold set and the run shows no under-classification (`TEM-S-008`).
 
 ## Record
