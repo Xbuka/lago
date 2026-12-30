@@ -1,10 +1,10 @@
 ---
 type: ADR
 id: LAG-ADR-013
-title: "ADR-013: CI Reaches OCI With API Keys, Not Federation (Proposed)"
+title: "ADR-013: CI Reaches OCI With API Keys, Not Federation"
 description: "Amends ADR-011 and ADR-012: the backup CI identities sign with OCI API keys kept in GitHub environments limited to main, because the tenancy already has a GitHub identity propagation trust."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-29
 tags: [adr, backup, ci, credentials, amendment]
 related:
@@ -15,7 +15,7 @@ related:
 # ADR-013: CI Reaches OCI With API Keys, Not Federation
 
 ## Status
-**Proposed (2026-12-29).** It becomes accepted when the owner merges it. The keys already exist: the owner asked for them in the session that set up the storage.
+**Accepted (2026-12-30)** by the owner, without a proposal-judge verdict. The keys already exist: the owner asked for them in the session that set up the storage.
 
 ## Context
 `ADR-012` chose OCI and accepted an OAuth client secret for the GitHub OIDC token exchange. Creating the trust for GitHub failed with HTTP 409: the tenancy already has one for the same issuer, used by another project, with a different subject type. That OCI allows one trust per issuer is an inference from this result. Changing the existing trust could break that project, and it was not touched.
