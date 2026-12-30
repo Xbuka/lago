@@ -2,22 +2,22 @@ schema_version: task/1
 id: LAG-T-012-02
 spec: LAG-S-012
 milestone: LAG-M-V0.4
-repo: escarlate
+repo: tempo
 title: Automatic reviewer that posts the rubric review for the HEAD SHA
-objective: Review each pull request with the rubric in lago REVIEW.md, state a pass or blocking verdict, and post it with a dedicated GitHub App that the owner creates. On a dependency update, read its release notes and ask for needs-owner when they announce a breaking change. The place it runs and the model are chosen and recorded in this task.
+objective: Review each pull request with the rubric in lago REVIEW.md, state a pass or blocking verdict, and post it with a dedicated GitHub App that the owner creates. On a dependency update, read its release notes and ask for needs-owner when they announce a breaking change. It runs on the owner's Mac runner with `agy`, called by the reusable workflow in `quilombo`.
 executor_hint: claude
 acs:
   - AC-3
 anchors:
-  - path: projects/grio/lib/grio/pipeline/reviewer.ex
-    symbol: Grio.Pipeline.Reviewer
-    kind: file_new
+  - path: src/tempo_data/saci/review.py
+    symbol: main
+    kind: function
 touch:
-  - projects/grio/lib/grio/pipeline/reviewer.ex
-  - projects/grio/test/grio/pipeline/reviewer_test.exs
+  - src/tempo_data/saci/review.py
+  - tests/test_saci_review.py
 tests_frozen: []
 verify_commands:
-  - mise run check-all
+  - mise run check
 done_when: A test pull request receives a rubric review with a verdict for its HEAD SHA from the reviewer app.
 max_diff_lines: 700
 updated: "2026-12-30"
