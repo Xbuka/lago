@@ -46,9 +46,10 @@ specs:
   - LAG-S-005
   - LAG-S-006
   - LAG-S-007
+  - LAG-S-010
 status: active
 related:
   - policies/bands.yaml
   - docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
   - docs/adr/ADR-010-ec2-live-target-cloud-run.md
-updated: "2026-12-29"
+updated: "2026-12-30"
