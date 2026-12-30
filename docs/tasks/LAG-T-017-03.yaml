@@ -1,0 +1,28 @@
+schema_version: task/1
+id: LAG-T-017-03
+spec: LAG-S-017
+milestone: LAG-M-V0.4
+repo: lago
+title: Keep the graph current through a pull request
+objective: Add a scheduled and manual workflow that pulls main of the public repos, runs the generator from a pinned quilombo commit and opens a pull request when the graph changed, using the GitHub App that the owner creates first. Add a test of the workflow file. Record the auto-merge exception that the owner accepted in ADR-020 (question 3) in REVIEW.md and the v0.4 milestone, then let the workflow merge its App's own pull request, without GitHub auto-merge, only under the guard of AC-7, with a test of that guard. The pull request body carries the Decisions section that the gate reads.
+executor_hint: claude
+acs:
+  - AC-5
+  - AC-7
+anchors:
+  - path: .github/workflows/dependency-graph.yml
+    symbol: dependency-graph
+    kind: file_new
+touch:
+  - .github/workflows/dependency-graph.yml
+  - tests/dependency_graph_workflow.test.ts
+  - REVIEW.md
+  - docs/milestones/v0.4.yaml
+tests_frozen: []
+verify_commands:
+  - mise run test
+  - mise x actionlint@1.7.12 -- actionlint .github/workflows/dependency-graph.yml
+  - mise run secret-scan
+done_when: After the owner has added the App, one manual run opens a pull request that passes the checks, and the guard test refuses every other case.
+max_diff_lines: 300
+updated: "2026-12-30"
