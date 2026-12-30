@@ -1,0 +1,41 @@
+schema_version: spec/1
+id: LAG-S-008
+repo: lago
+app: brain
+milestone: LAG-M-V1.0
+title: Decide how agent data is backed up off the Mac and processed in CI
+why: Raw sessions and local run records exist only on the Mac, and storing them elsewhere changes the privacy boundary of ADR-007.
+delivery: verified
+risk_class: high
+owner_only: false
+depends_on: []
+in_scope:
+  - Add ADR-011 as a proposed amendment to the ADR-007 privacy boundary
+  - Leave the storage provider as an open decision with a recommendation
+out_of_scope:
+  - The OpenTofu module, the Mac job and any workflow
+  - Creating any bucket, key or cloud identity
+  - Marking ADR-011 accepted
+anchors:
+  - path: docs/adr/ADR-011-encrypted-off-host-backup-and-run-record-ci.md
+    symbol: LAG-ADR-011
+    kind: section
+verify_layers:
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: contract
+    statement: ADLC contracts validate with ADR-011, LAG-S-008 and LAG-T-008-01 in place
+    oracle: validate_adlc.ts exits 0
+    recipe: bun ../quilombo/scripts/validate_adlc.ts .
+    threshold: "0 errors"
+  - id: AC-2
+    layer: security
+    statement: No secret, account identifier, bucket name or local path is added
+    oracle: gitleaks returns zero findings
+    recipe: mise run secret-scan
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-008-01
+updated: "2026-12-29"

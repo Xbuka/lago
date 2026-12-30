@@ -40,9 +40,10 @@ nfr_tradeoffs:
   degrades:
     - Higher governance surface across seven repositories
   mitigation: Automated indio/status views, Control Bands, and strict PR-only rulesets.
-specs: []
+specs:
+  - LAG-S-008
 status: planned
 related:
   - docs/vision/VISION.md
   - docs/intent.md
-updated: "2026-12-28"
+updated: "2026-12-29"
