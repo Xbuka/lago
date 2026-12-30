@@ -31,7 +31,7 @@ The judge of ADR and spec proposals should also serve the ADLC (and later judge 
 The pull request check never depends on `escarlate` being up. So the pull request policy lives in CI, not in `grio`: this is the limit of "escarlate decides".
 
 ## Guardrails
-The workflow comes from `main`; the pull request is never checked out or executed; only proposal text reaches the Mac, as data; fork pull requests never do; the Mac job has no write scope; any error rejects.
+The workflow comes from `main` (`workflow_run`, because GitHub blocks `pull_request_target` by default in public repositories); the pull request is never checked out or executed; only proposal text reaches the Mac, as data; fork pull requests never do; the Mac job has no write scope; any error rejects.
 
 ## Runner
 - A dedicated label (`agy-judge`), so no other job lands there by accident.

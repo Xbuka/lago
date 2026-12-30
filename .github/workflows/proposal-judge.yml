@@ -1,12 +1,14 @@
 name: proposal-judge
 
-# Runs from `main` (pull_request_target), so a PR cannot edit its own judge.
+# Runs from `main` (workflow_run), so a PR cannot edit its own judge. GitHub blocks
+# pull_request_target by default in public repositories; the PR is never checked out here.
 # The status `proposal-judge` is set on every PR; only ADR and spec changes reach the Mac runner,
-# and only while the repository variable PROPOSAL_JUDGE_ENABLED is `true`.
+# while `enabled` below is true.
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_run:
+    workflows: ["PR CI"]
+    types: [requested]
 
 permissions:
   contents: read
@@ -14,11 +16,13 @@ permissions:
   statuses: write
 
 concurrency:
-  group: proposal-judge-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && github.event.changes.base == null }}
+  group: proposal-judge-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
   proposal-judge:
-    # An edit matters only when it changes the base branch.
-    if: github.event.action != 'edited' || github.event.changes.base != null
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@3cf5663c892606ca72b9e31063e42826b5dc2ddf
+    if: github.event.workflow_run.event == 'pull_request'
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@1feb72097854a5af97ca61e9e5086dc090fec1a9
+    with:
+      head_sha: ${{ github.event.workflow_run.head_sha }}
+      enabled: true
