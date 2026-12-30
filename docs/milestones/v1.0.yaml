@@ -22,6 +22,7 @@ in_scope:
   - Thin MCP adapter over indio for shell-less clients (optional)
   - "Future item, to discuss: auto-approval of a judged spec that touches none of the protected requirements in the vision"
   - External consulting-style repository validation with Legacy SoT / Linkage adapter
+  - Every step runnable by our own command without GitHub, and every model swappable for a local one (LAG-S-015)
 out_of_scope:
   - Removing human accountability from production gates
 exit_criteria:
@@ -35,6 +36,11 @@ exit_criteria:
     metric: adapter_swap_pass
     threshold: "100%"
     proof: automated swap test report
+  - id: EC-3
+    statement: One full cycle from intent to verified change runs without GitHub, hosted models or any other external service
+    metric: offline_full_cycle_pass
+    threshold: "100%"
+    proof: run_record and verify receipt of a cycle run with external network access blocked
 nfr_tradeoffs:
   improves:
     - Fully portable, auditable, cost-optimized ADLC/ACP platform
@@ -45,6 +51,7 @@ specs:
   - LAG-S-008
   - LAG-S-009
   - LAG-S-013
+  - LAG-S-015
 status: planned
 related:
   - docs/vision/VISION.md
