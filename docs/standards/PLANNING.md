@@ -57,14 +57,18 @@ Recommendation: **A**, and why.
 ```
 
 - A section starts with a `## Questions` heading; a later round gets its own section.
-- Each question is `### Q<number>.` followed by `Status: open` or `Status: answered`.
+- Each question is `### Q<number>.` with exactly one `Status:` line: `open`, `answered` or
+  `replaced`. Lines inside a code fence do not count.
 - Options are `- A:` lines. A yes or no question has none.
 - An open question has a `Recommendation:` line that starts with the letter, `yes` or `no`.
-- An answered one adds `Answer:` with a link to where the owner answered.
+- An answered one has an `Answer:` line that says where the owner answered, with a link when
+  there is one.
 
 ## 5. Read the answer
 The owner comments on the pull request; the first line is `/answer`, then one numbered line
 per question (`1 yes`, `2 B`, `3 no, without a new database`). Only the owner's new comment,
 not posted through an app, counts (`ADR-018`, section 5). **Agents never write `/answer`.**
-If an answer is unclear, ask again with a new number; never guess. Record each answer in the
-ADR by a commit on the same pull request.
+If an answer is unclear, never guess: set that question to `replaced`, keep its text, and ask
+again with a new number in a new round. Record each answer in the ADR by a commit on the same
+pull request. When the automation records it, the `Answer:` line is written from the comment,
+not by the model.
