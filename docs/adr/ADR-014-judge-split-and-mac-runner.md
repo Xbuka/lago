@@ -4,7 +4,7 @@ id: LAG-ADR-014
 title: "ADR-014: Who Decides, Who Judges, and Where the Proposal Judge Runs"
 description: "escarlate decides, tempo/saci judges, lago holds the rubric and verdict contracts, quilombo runs it in CI on a Mac runner without needing escarlate."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-30
 tags: [adr, judge, saci, escarlate, ci, runner]
 related:
@@ -14,7 +14,7 @@ related:
 # ADR-014: Who Decides, Who Judges, and Where the Proposal Judge Runs
 
 ## Status
-**Proposed (2026-12-30).** The owner agreed with the split; merging accepts it.
+**Accepted (2026-12-30)** by the owner.
 
 ## Context
 The judge of ADR and spec proposals should also serve the ADLC (and later judge plans). `escarlate` is the control plane, and `projects/grio` already has `Grio.Pipeline.Judge`: it runs an external judge command, fails closed, escalates, and requires a judge from another model family than the author. The owner has no API key and wants the CI run on the Mac.
