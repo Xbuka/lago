@@ -4,7 +4,7 @@ spec: LAG-S-009
 milestone: LAG-M-V1.0
 repo: lago
 title: Write ADR-012 amending the backup decision
-objective: Author ADR-012 as proposed and point ADR-011 to it.
+objective: Author ADR-012, accepted by the owner at merge, and point ADR-011 to it.
 executor_hint: claude
 acs:
   - AC-1
@@ -23,6 +23,6 @@ tests_frozen: []
 verify_commands:
   - bun ../quilombo/scripts/validate_adlc.ts .
   - mise run secret-scan
-done_when: ADR-012 is proposed in a pull request and contract validation passes.
+done_when: ADR-012 is accepted, ADR-011 points to it and contract validation passes.
 max_diff_lines: 250
 updated: "2026-12-29"

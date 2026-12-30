@@ -1,10 +1,10 @@
 ---
 type: ADR
 id: LAG-ADR-012
-title: "ADR-012: Harden the Agent Data Backup and Size It From Measured Volume (Proposed)"
+title: "ADR-012: Harden the Agent Data Backup and Size It From Measured Volume"
 description: "Amends ADR-011: verify before decrypt, quarantine every failure, per-class caps, incremental SQLite export, no age-based deletion, and OCI as the storage provider, based on measured volume."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-29
 tags: [adr, evidence, backup, encryption, amendment]
 related:
@@ -14,7 +14,7 @@ related:
 # ADR-012: Harden the Agent Data Backup and Size It From Measured Volume
 
 ## Status
-**Proposed (2026-12-29).** Amends `ADR-011`; the points not listed here stand. Nothing is implemented.
+**Accepted (2026-12-29)** by the owner. Amends `ADR-011`; the points not listed here stand. Nothing is implemented.
 
 ## Context
 A second external review of `ADR-011` and a first volume measurement arrived after it was accepted. The measurement read file metadata only, was made by another session on the owner's Mac and was not repeated here:
