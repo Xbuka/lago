@@ -24,7 +24,7 @@ describe("every schema compiles as Draft 2020-12", () => {
   }
 });
 
-for (const name of ["run_record", "routing_decision", "control_band_event", "knowledge_pack", "deploy_smoke_receipt"]) {
+for (const name of ["run_record", "routing_decision", "control_band_event", "knowledge_pack", "deploy_smoke_receipt", "change_usage"]) {
   describe(name, () => {
     const validate = compile(`${name}.schema.json`);
     for (const [kind, expected] of [["valid", true], ["invalid", false]] as const) {

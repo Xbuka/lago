@@ -25,6 +25,7 @@
 - Plane 1 YAML (`Milestones`, `Specs`, `Tasks`, `glossary.yaml`) is strictly schema-validated; **no line numbers** (`file:123`, `#L123`), **no live `running` state**, **no local home paths**.
 - Cross-repo AST anchors include `repo:` (`{ repo, path, symbol, kind, ast_hash? }`).
 - Git/GitHub content in English; chat with owner in Portuguese.
+- Each PR carries one usage marker comment (`schemas/change_usage.schema.json`, LAG-S-011); unmeasured values are `null`, never estimated.
 - **2-mistake rule:** add a line here only after an agent repeats the same mistake twice.
 
 ## Things Agents Get Wrong

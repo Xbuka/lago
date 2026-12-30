@@ -1,0 +1,9 @@
+{
+  "schema_version": "change_usage/1",
+  "agent": "claude",
+  "owner_asks": 1,
+  "tokens_in": 1200,
+  "tokens_out": 300,
+  "quota_units": 1500,
+  "quota_kind": "subscription"
+}
