@@ -20,6 +20,7 @@ in_scope:
   - All test and verify layers active per artifact type (including UX screenshots/video/trace, property/fuzz, opt-in mutation, and formal verification pilots)
   - Graduated autonomy L1 -> L2 -> low-risk L3 pilot with kill switch and sampled human audit
   - Thin MCP adapter over indio for shell-less clients (optional)
+  - "Future item, to discuss: auto-approval of a judged spec that touches none of the protected requirements in the vision"
   - External consulting-style repository validation with Legacy SoT / Linkage adapter
 out_of_scope:
   - Removing human accountability from production gates
