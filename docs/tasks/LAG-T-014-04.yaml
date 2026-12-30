@@ -1,0 +1,23 @@
+schema_version: task/1
+id: LAG-T-014-04
+spec: LAG-S-014
+milestone: LAG-M-V0.4
+repo: lago
+title: Call the planner on lago pull requests
+objective: Once the owner actions of ADR-018 are done, add the caller workflow pinned to a quilombo commit, move the judge caller to the commit with the question count and run one real proposal end to end.
+executor_hint: claude
+acs:
+  - AC-5
+anchors:
+  - path: .github/workflows/planner.yml
+    symbol: planner
+    kind: file_new
+touch:
+  - .github/workflows/planner.yml
+  - .github/workflows/proposal-judge.yml
+tests_frozen: []
+verify_commands:
+  - mise x actionlint@1.7.12 -- actionlint .github/workflows/*.yml
+done_when: One real proposal records a decision from a phone comment and its verdict shows the open question count.
+max_diff_lines: 80
+updated: "2026-12-30"

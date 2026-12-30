@@ -1,0 +1,30 @@
+schema_version: task/1
+id: LAG-T-014-01
+spec: LAG-S-014
+milestone: LAG-M-V0.4
+repo: lago
+title: Write the planning method
+objective: Write docs/standards/PLANNING.md covering what to read first, when and how to research, how to compare options, the exact question block with its fixture, and how to ask, keeping the pull request a draft while a question is open. Add it to the reading order and add Questions to the artifact list in the intent, vision, practices and glossary, as agreed in ADR-018.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: docs/standards/PLANNING.md
+    symbol: PLANNING
+    kind: file_new
+touch:
+  - docs/standards/PLANNING.md
+  - docs/adr/ADR-018-planner-research-and-questions.md
+  - docs/intent.md
+  - docs/vision/VISION.md
+  - docs/glossary.yaml
+  - docs/standards/APP_PRACTICES.md
+  - tests/schemas/fixtures/planner_questions/round1.md
+  - AGENTS.md
+tests_frozen: []
+verify_commands:
+  - bun ../quilombo/scripts/validate_adlc.ts .
+  - mise run secret-scan
+done_when: An agent can follow the method by hand on a new proposal.
+max_diff_lines: 250
+updated: "2026-12-30"

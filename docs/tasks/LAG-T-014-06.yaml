@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-014-06
+spec: LAG-S-014
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Move the judge to the tempo commit that counts questions
+objective: Point tempo_ref of the reusable proposal judge at the commit that reports open questions.
+executor_hint: claude
+acs:
+  - AC-4
+anchors:
+  - path: .github/workflows/reusable-proposal-judge.yml
+    symbol: tempo_ref
+    kind: config_key
+touch:
+  - .github/workflows/reusable-proposal-judge.yml
+tests_frozen: []
+verify_commands:
+  - mise run lint-workflows
+done_when: The reusable judge runs the new tempo commit.
+max_diff_lines: 20
+updated: "2026-12-30"
