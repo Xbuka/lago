@@ -4,11 +4,16 @@
 [tools]
 bun = "1.5.0"
 gitleaks = "8.28.0"
+lefthook = "2.3.3"
 actionlint = "1.7.12"
 
+# `mise install` after cloning also installs the Git hooks.
+[hooks]
+postinstall = "lefthook install"
+
 [tasks.secret-scan]
-description = "Scan repository working tree for secrets with gitleaks"
-run = "gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact"
+description = "Run the shared secret check on the whole tree"
+run = "lefthook run secret-scan"
 
 [tasks.test]
 description = "Validate schemas against positive and negative fixtures (Draft 2020-12)"
