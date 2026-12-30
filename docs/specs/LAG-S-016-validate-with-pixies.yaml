@@ -1,0 +1,31 @@
+schema_version: spec/1
+id: LAG-S-016
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Validate contracts in CI with the released pixies
+why: ADR-015 keeps one implementation of contract validation, shared as a released binary.
+delivery: implemented-unverified
+risk_class: medium
+owner_only: false
+depends_on: []
+in_scope:
+  - The adlc-check job installs the pinned release through quilombo and validates this checkout with it
+out_of_scope:
+  - Removing validate_adlc from quilombo, where other scripts use it as a library
+anchors:
+  - path: .github/workflows/ci.yml
+    symbol: adlc-check
+    kind: config_key
+verify_layers:
+  - ci
+acs:
+  - id: AC-1
+    layer: ci
+    statement: The adlc-check job validates the pull request contracts with the released binary
+    oracle: check run on the pull request
+    recipe: open the pull request
+    threshold: "green"
+tasks:
+  - LAG-T-016-01
+updated: "2026-12-30"

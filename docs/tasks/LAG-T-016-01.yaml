@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-016-01
+spec: LAG-S-016
+milestone: LAG-M-V0.4
+repo: lago
+title: Point the adlc-check job at the released binary
+objective: Replace the validate_adlc call in CI with the pinned pixies.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: .github/workflows/ci.yml
+    symbol: adlc-check
+    kind: config_key
+touch:
+  - .github/workflows/ci.yml
+tests_frozen: []
+verify_commands:
+  - pixies indio validate --worktree .
+done_when: CI validates with pixies and passes.
+max_diff_lines: 100
+updated: "2026-12-30"
