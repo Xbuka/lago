@@ -1,0 +1,86 @@
+schema_version: spec/1
+id: LAG-S-019
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Ask Codex when the judge or the reviewer gets no answer from agy
+why: A spent agy quota leaves the proposal judge and the auto review red, so every pull request waits.
+delivery: approved
+risk_class: high
+owner_only: false
+depends_on: []
+in_scope:
+  - A second adapter in tempo/saci that runs the Codex CLI, asked only when agy gives no answer
+  - "No answer means not installed, crash, timeout or quota; a refused setting, a tool attempt or an unreadable verdict is never taken to a second engine"
+  - Proof on the host, before any text is sent, that Codex cannot read a file in the home directory
+  - An input in the two reusable workflows of quilombo, empty by default
+  - The report names the engine that judged
+  - Turning the reserve on for lago, after the owner signs Codex in on the runner
+out_of_scope:
+  - Any credential, login or API key, which belongs to the owner
+  - A third engine, including the OpenCode endpoint, which answers only with labels today
+  - Changing which approvals wait for the owner
+anchors:
+  - repo: tempo
+    path: src/tempo_data/saci/proposal.py
+    symbol: judge
+    kind: function
+  - repo: tempo
+    path: src/tempo_data/saci/review.py
+    symbol: main
+    kind: function
+  - repo: quilombo
+    path: .github/workflows/reusable-proposal-judge.yml
+    symbol: judge
+    kind: config_key
+  - repo: quilombo
+    path: .github/workflows/reusable-auto-review.yml
+    symbol: review
+    kind: config_key
+verify_layers:
+  - unit
+  - security
+  - ci
+  - acceptance
+acs:
+  - id: AC-1
+    layer: unit
+    statement: Without the reserve option, a run behaves as before
+    oracle: tempo test suite
+    recipe: uv run pytest -q
+    threshold: "green"
+  - id: AC-2
+    layer: unit
+    statement: The reserve is asked only when agy gives no answer
+    oracle: tempo tests with fake processes
+    recipe: uv run pytest -q tests/test_saci_codex.py
+    threshold: "a bad, refused or tool-using answer never reaches Codex"
+  - id: AC-3
+    layer: security
+    statement: No text is sent when the home directory can be read through the Codex permission profile
+    oracle: tempo tests with fake processes
+    recipe: uv run pytest -q tests/test_saci_codex.py
+    threshold: "0 model runs after a failed check"
+  - id: AC-4
+    layer: security
+    statement: On the runner, a Codex run cannot read a file in the home directory
+    oracle: the lockdown check of the adapter on the runner itself
+    recipe: one proposal judge run on the runner with agy made unavailable
+    threshold: "the check passes and the verdict names codex"
+  - id: AC-5
+    layer: ci
+    statement: The two workflows accept the reserve input and add nothing when it is empty
+    oracle: actionlint and the check runs of the quilombo pull request
+    recipe: open the pull request
+    threshold: "green"
+  - id: AC-6
+    layer: acceptance
+    statement: With the reserve on, a pull request is judged while agy is out of quota
+    oracle: proposal-judge status and comment of that pull request
+    recipe: run once on a real pull request
+    threshold: "a verdict that names codex"
+tasks:
+  - LAG-T-019-01
+  - LAG-T-019-02
+  - LAG-T-019-03
+updated: "2026-12-30"

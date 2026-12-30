@@ -35,10 +35,17 @@ The workflow comes from `main` (`workflow_run`, because GitHub blocks `pull_requ
 
 ## Runner
 - A dedicated label (`agy-judge`), so no other job lands there by accident.
-- A separate, non-admin macOS user with only the `agy` login. It keeps a hostile job away from the owner's private files, not from the network. That user's session probably has to be logged in for `agy` to read its login; not verified.
+- A separate, non-admin macOS user with only the `agy` login, plus the `codex` login once the reserve engine is on. It keeps a hostile job away from the owner's private files, not from the network. That user's session probably has to be logged in for `agy` to read its login; not verified.
 - A public repository lets any workflow, including one added by a fork pull request, ask for the runner. Before registering it, require approval for all external contributors. The workflow cannot enforce this.
 
 - The runner is registered on `lago` and `quilombo` under a separate macOS user. The switch is the `enabled` input of the caller workflow, not a repository variable.
+
+## Reserve engine (amended 2026-12-30)
+`agy` stays the engine. When it gives no answer (not installed, crash, timeout or spent quota), `tempo/saci` may ask the Codex CLI. A refused or unreadable answer is never taken to a second engine, so the reserve cannot be used to shop for a second opinion.
+
+Codex is an agent with tools and it reads untrusted text on the owner's Mac. Before sending anything, the adapter proves on that host that a file in the home directory cannot be read through its permission profile, turns off every tool it can, and refuses a run that produced anything but text. The tools that cannot be turned off can read system files and write nothing.
+
+The reserve is off until the owner signs Codex in on the runner. Which credential to use is the owner's choice: the OpenAI documentation advises against a ChatGPT login file in CI for public repositories (LAG-S-019).
 
 ## Record
 The verdict is a pull request comment and the `proposal-judge` status. The judge workflow also copies it, with the rubric used, into the pull request's `Review` artifact for that commit. A verdict alone does not count as the rubric review that `pr-artifacts` asks for.
