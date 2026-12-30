@@ -1,0 +1,10 @@
+{
+  "schema_version": "change_usage/1",
+  "agent": "claude",
+  "owner_asks": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "usd": null,
+  "quota_units": null,
+  "quota_kind": null
+}

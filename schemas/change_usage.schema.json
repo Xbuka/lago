@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boiuna.xbuka.local/schemas/change_usage.schema.json",
+  "title": "ChangeUsage (change_usage/1)",
+  "description": "Usage marker of one pull request (LAG-S-011), written by the executor as a PR comment that starts with <!-- change_usage/1 --> followed by one json code block. Every value is required and is null when unmeasured; never estimate or backfill.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "agent", "owner_asks", "tokens_in", "tokens_out", "usd", "quota_units", "quota_kind"],
+  "properties": {
+    "schema_version": { "const": "change_usage/1" },
+    "agent": { "type": "string", "minLength": 1 },
+    "owner_asks": { "type": ["integer", "null"], "minimum": 0, "description": "Times the executor asked the owner for something on this change" },
+    "tokens_in": { "type": ["integer", "null"], "minimum": 0 },
+    "tokens_out": { "type": ["integer", "null"], "minimum": 0 },
+    "usd": { "type": ["number", "null"], "minimum": 0 },
+    "quota_units": { "type": ["number", "null"], "minimum": 0 },
+    "quota_kind": { "type": ["string", "null"], "enum": ["subscription", "metered_usd", "local_zero", null], "description": "Cost regime of quota_units; values of different kinds must never be summed" }
+  },
+  "if": { "properties": { "quota_units": { "type": "number" } }, "required": ["quota_units"] },
+  "then": { "properties": { "quota_kind": { "type": "string" } } }
+}
