@@ -30,7 +30,7 @@ This measures how much is proven, not code quality. Milestones `alpha` to `v0.3`
 
 | # | Metric | Level | Evidence and gap |
 | --- | --- | ---: | --- |
-| M1 | Defect recurrence falls below threshold | 2 | Baselines and bands exist (`TEM-S-005`, `TEM-S-011`). No published series showing a fall. |
+| M1 | Defect recurrence falls below threshold | 2 | Baselines and bands exist (`TEM-S-005`, `TEM-S-011`). This audit found no series showing a fall. |
 | M2 | Verified changes per USD rises | 1 | `quilombo/scripts/emit_run_record.ts` defaults `usd` to 0. No published real baseline. |
 | M3 | Owner interventions per change falls | 1 | Fields and rollups exist (`CHA-S-009`, `TEM-S-011`). No published value. |
 | M4 | Quota per change falls | 1 | Same as M3. |
@@ -102,7 +102,7 @@ Partly. Git holds contracts, issues, PRs and review records. Much of the discuss
 decisions happen in chat first.
 
 - Merged PRs that cite neither a spec id nor an issue: 29 of 124 (title and body pattern match).
-  Since `v0.4` opened: 8 of 52, all the same small CI pin change or an infra setting.
+  Created after 17:00 UTC on 12-29: 8 of 52 (7 are one CI pin change, 1 an infra setting).
 - GitHub Discussions is off on all 8 repos.
 - No inline review comments. Review records are posted by agents under the owner's account, so
   git cannot show whether a person reviewed.
