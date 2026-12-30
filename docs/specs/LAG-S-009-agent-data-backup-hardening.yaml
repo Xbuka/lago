@@ -1,0 +1,40 @@
+schema_version: spec/1
+id: LAG-S-009
+repo: lago
+app: brain
+milestone: LAG-M-V1.0
+title: Harden the agent data backup decision and size it from measured volume
+why: A second review and a first volume measurement showed that parts of ADR-011 do not hold.
+delivery: verified
+risk_class: high
+owner_only: false
+depends_on:
+  - LAG-S-008
+in_scope:
+  - Add ADR-012 amending ADR-011 and point ADR-011 to it
+  - Record OCI as the storage provider chosen by the owner
+out_of_scope:
+  - Any code, OpenTofu, workflow or cloud resource
+anchors:
+  - path: docs/adr/ADR-012-backup-hardening-and-volume.md
+    symbol: LAG-ADR-012
+    kind: section
+verify_layers:
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: contract
+    statement: ADLC contracts validate with ADR-012, LAG-S-009 and LAG-T-009-01 in place
+    oracle: validate_adlc.ts exits 0
+    recipe: bun ../quilombo/scripts/validate_adlc.ts .
+    threshold: "0 errors"
+  - id: AC-2
+    layer: security
+    statement: No secret, account identifier, bucket name or local path is added
+    oracle: gitleaks returns zero findings
+    recipe: mise run secret-scan
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-009-01
+updated: "2026-12-29"

@@ -17,6 +17,8 @@ related:
 ## Status
 **Accepted (2026-12-29)** by the owner. Nothing is implemented, and the storage provider stays an open decision. It amends one part of `ADR-007` decision 2 ("Bronze RO Stays Local"): an **encrypted copy** of raw data may be stored off the Mac. The rest stands: raw sessions and private corpora never enter Git or GitHub Actions, in plaintext or encrypted, and Bronze stays read-only.
 
+**Amended by `ADR-012` (2026-12-29):** signature placement, quarantine, caps, SQLite handling, splitting, retention, restore drills and the storage provider, now OCI. Where the two differ, `ADR-012` holds.
+
 ## Context
 - Raw agent sessions live only in each agent's own store on the Mac, and `hook_events.jsonl` lives in each checkout's `.storage/`. Losing the disk loses the input of evaluation and self-improvement.
 - Local `run_record/1` files also live on the Mac, outside Git. Hosted runners cannot read them, so `tempo` runs Gold conservation on a self-hosted runner (`TEM-S-013`, `mac-medallion.yml`, off until a repository variable enables it). The scheduled `evidence-gitops` workflow runs on a hosted runner but ingests only a record it creates itself.
@@ -102,6 +104,8 @@ Each phase has its own spec, task and pull request. **Owner** marks what only th
 The raw backup is complete at phase 3 and does not wait for the CI migration. The Mac remains the origin of the data and must run the upload job. Phases 4 and 5 remove its role as a CI runner for Medallion, not as a data source. `run_record/1` files exist only when `hkit run-record` is run; producing them automatically is a separate decision.
 
 ## Open decision: storage provider
+**Decided (2026-12-29):** the owner chose **OCI Object Storage**, see `ADR-012`. The comparison and recommendation below are kept as history.
+
 | | Google Cloud Storage | OCI Object Storage |
 | --- | --- | --- |
 | Free storage | 5 GB-months, only in three US regions; 5,000 write-class and 50,000 read-class operations a month | Tenancy-wide and shared with the OpenTofu state: 20 GB on an Always Free only tenancy, 10 GB Standard on a paid one; 50,000 requests a month |

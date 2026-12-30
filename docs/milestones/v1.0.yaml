@@ -42,6 +42,7 @@ nfr_tradeoffs:
   mitigation: Automated indio/status views, Control Bands, and strict PR-only rulesets.
 specs:
   - LAG-S-008
+  - LAG-S-009
 status: planned
 related:
   - docs/vision/VISION.md
