@@ -13,6 +13,7 @@
 7. `docs/milestones/<active>.yaml` — global roadmap (`alpha` → `v1.0`); load `docs/glossary.yaml` only for matched terms
 
 ## Commands
+- After cloning, run `mise install` before the first commit: it installs the secret-scan Git hook.
 - Schema tests: `mise run test` (expect: `0 fail`)
 - Validate contracts (from sibling `quilombo`): `bun scripts/validate_adlc.ts --brain ../lago . ../chapeleira ../escarlate ../tempo ../capoeira ../paje` (expect: `OK validate-adlc: ... passed.`)
 - Refresh live status: `bun scripts/status.ts --brain ../lago . ../chapeleira ../escarlate ../tempo ../capoeira ../paje --github --project-url https://github.com/orgs/Xbuka/projects/1 --out ../lago/STATUS.md`
