@@ -17,6 +17,7 @@ touch:
   - .github/workflows/proposal-judge.yml
   - docs/adr/ADR-006-gemini-decisions-api-and-local-engine-boundary.md
   - docs/adr/ADR-014-judge-split-and-mac-runner.md
+  - docs/milestones/v1.0.yaml
   - docs/specs/LAG-S-010-proposal-judge-ci.yaml
   - docs/tasks/LAG-T-010-01.yaml
   - docs/milestones/v0.4.yaml
