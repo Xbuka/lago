@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Measure cost, quota and owner interventions for every merged change in every repo
 why: The success metrics in the intent have fields but no real values, so no improvement can be proven.
-delivery: draft
+delivery: approved
 risk_class: medium
 owner_only: false
 depends_on:
