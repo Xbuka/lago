@@ -18,5 +18,5 @@ concurrency:
 
 jobs:
   proposal-judge:
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@3c4f8ea790d218e7472fd652992ff1708cae7e96
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@d387b318537b719232c3892d1f3125e9beeb90ca
     secrets: inherit
