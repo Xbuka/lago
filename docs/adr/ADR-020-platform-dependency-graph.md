@@ -52,8 +52,8 @@ line number:
 
 - **Extracted** by a deterministic program, with no model, from files that already exist.
 - **Declared** by hand only where it cannot be extracted: run-time calls, flows, and which
-  test proves each flow. A declared edge whose anchor no longer exists fails the generator, which is the only
-  step that has the files of every repo.
+  test proves each flow. A declared edge whose anchor no longer exists on `main` fails the generator, which is the
+  only step that has the files of every repo.
 
 ### 2. Generated files, never edited by hand
 The generator writes a machine file (`docs/graph/generated/platform.json`,
@@ -75,9 +75,11 @@ The graph is read by the end-to-end job; this decision only fixes the rule.
 2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
    head, so a pull request can add an edge but cannot remove one to skip its own test.
 3. A new or modified end-to-end test always runs, whether or not its flow was reached.
-4. Any other changed path runs **every** flow (fail closed) when it maps to no node, or only
-   to nodes from which no flow is reached. A repo node is never a catch-all for its paths.
-   A scheduled full run catches a wrong map.
+4. Any other changed path runs **every** flow (fail closed) when it maps to no node, only to
+   nodes from which no flow is reached, or to a flow that has no test yet, which is also
+   reported by name. A repo node is never a catch-all for its paths. So does a declared edge
+   whose anchor is missing on the pull request head, so that a rename does not block the
+   change that makes it. A scheduled full run catches a wrong map.
 
 For infrastructure, a flow is tested by its behaviour in an environment created for the test
 and destroyed after it, not by repeating the declaration. Which environment that is, and what

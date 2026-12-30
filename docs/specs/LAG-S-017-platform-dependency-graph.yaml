@@ -61,8 +61,8 @@ acs:
     threshold: "100% of fixture edges, 0 extra"
   - id: AC-3
     layer: unit
-    statement: Flow selection follows each edge kind in its impact direction, always runs a new or modified test, runs every flow for any other path that maps to no node or reaches no flow, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes
-    oracle: bun test on fixtures for each edge kind, a new test, a modified test, a removed edge, an unmapped path, a path reaching no flow and a path inside a repo node
+    statement: Flow selection follows each edge kind in its impact direction, always runs a new or modified test, runs every flow for any other path that maps to no node or reaches no flow, for a reached flow with no test and for a missing anchor on the pull request head, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes
+    oracle: bun test on fixtures for each edge kind, a new test, a modified test, a removed edge, an unmapped path, a path reaching no flow, a reached flow with no test, a missing anchor on the pull request head and a path inside a repo node
     recipe: bun test
     threshold: "0 failures"
   - id: AC-4
@@ -73,13 +73,13 @@ acs:
     threshold: "0 leaks and 0 forbidden values"
   - id: AC-5
     layer: security
-    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential; the App token exists only in the step that opens the pull request, which changes only files under docs/graph/generated
-    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout, a checkout that persists credentials, an App token in another step or a commit path outside docs/graph/generated
+    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential; the workflow token has read-only permissions, third-party actions are pinned by commit, the App token exists only in the step that opens the pull request, which changes only files under docs/graph/generated
+    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout, a checkout that persists credentials, a write permission, an unpinned action, an App token in another step or a commit path outside docs/graph/generated
     recipe: mise run test
     threshold: "0 failures"
   - id: AC-6
     layer: unit
-    statement: A declared edge whose anchor is missing in the checkouts makes the generator fail
+    statement: A declared edge whose anchor is missing on main makes the generator fail
     oracle: bun test runs the generator on a fixture with a missing anchor and gets a non-zero exit
     recipe: bun test
     threshold: "0 failures"

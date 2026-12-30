@@ -14,7 +14,6 @@ anchors:
     kind: file_new
 touch:
   - .github/workflows/dependency-graph.yml
-  - docs/graph/generated
   - tests/dependency_graph_workflow.test.ts
   - REVIEW.md
   - docs/milestones/v0.4.yaml

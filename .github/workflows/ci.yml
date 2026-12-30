@@ -22,24 +22,18 @@ jobs:
         with:
           path: target
           persist-credentials: false
-      - name: Checkout quilombo ADLC validator
+      - name: Checkout quilombo tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Xbuka/quilombo
-          ref: 5df984208e78080d1dff16dd14ccd441f3642a10 # v0.2.0
+          ref: d3bb76be1ff88221dae127454a32cc1e6ce94d8c # pixies installer
           path: quilombo
           persist-credentials: false
-          sparse-checkout: |
-            scripts
-            schemas
-            mise.toml
-      - name: Setup bun
-        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-        with:
-          working_directory: quilombo
-          install_args: bun
+          sparse-checkout: scripts
       - name: Validate ADLC contracts
-        run: bun quilombo/scripts/validate_adlc.ts target
+        run: |
+          PIXIES="$(bash quilombo/scripts/install_pixies.sh "$RUNNER_TEMP/pixies")"
+          "$PIXIES" indio validate --worktree target
 
   secret-scan:
     name: secret-scan
