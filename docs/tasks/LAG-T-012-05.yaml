@@ -8,6 +8,7 @@ objective: Download the pinned pre-release, verify its checksum and run its veri
 executor_hint: claude
 acs:
   - AC-4
+  - AC-7
 anchors:
   - path: .github/workflows/reusable-verify.yml
     symbol: verify
@@ -17,6 +18,6 @@ touch:
 tests_frozen: []
 verify_commands:
   - mise run lint-workflows
-done_when: A repo calling the step shows its result as a check run, and a wrong checksum fails it.
+done_when: A caller shows the result as a check run and a wrong checksum fails it.
 max_diff_lines: 200
 updated: "2026-12-30"

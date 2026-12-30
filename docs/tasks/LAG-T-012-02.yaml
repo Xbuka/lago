@@ -4,7 +4,7 @@ spec: LAG-S-012
 milestone: LAG-M-V0.4
 repo: escarlate
 title: Automatic reviewer that posts the rubric review for the HEAD SHA
-objective: Review each pull request with the rubric in lago REVIEW.md and post the result under an identity the artifact check trusts. On a dependency update, read its release notes and mark it needs-owner when they announce a breaking change. The place it runs and the model are chosen and recorded in this task.
+objective: Review each pull request with the rubric in lago REVIEW.md, state a pass or blocking verdict, and post it with a dedicated GitHub App that the owner creates. On a dependency update, read its release notes and ask for needs-owner when they announce a breaking change. The place it runs and the model are chosen and recorded in this task.
 executor_hint: claude
 acs:
   - AC-3
@@ -18,6 +18,6 @@ touch:
 tests_frozen: []
 verify_commands:
   - mise run check-all
-done_when: A test pull request receives a review comment for its HEAD SHA that the artifact check accepts.
+done_when: A test pull request receives a rubric review with a verdict for its HEAD SHA from the reviewer app.
 max_diff_lines: 700
 updated: "2026-12-30"

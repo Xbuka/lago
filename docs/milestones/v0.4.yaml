@@ -25,7 +25,7 @@ in_scope:
   - First real service deploy via quilombo reusable CI/CD with smoke test, OTel export, and rollback rehearsal (deploy_smoke_receipt/1)
 out_of_scope:
   - Unverified vendor lock-in outside Ports & Adapters
-  - L4 fully unsupervised production merges (remains hard-disabled)
+  - L4 fully unsupervised production merges (remains hard-disabled), except small dependency updates under ADR-016
 exit_criteria:
   - id: EC-1
     statement: Measured routing savings from Decision Ladder with zero quality regression

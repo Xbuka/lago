@@ -30,8 +30,11 @@ Read from `main` of the repos on 2026-12-30:
   review therefore gets `success` with nothing published, even if the check were required.
 - Tests exist but are not required in `capoeira` (`rust-linux`), `paje`
   (`adlc-and-test`) and `lago` (`schema-check`).
-- A `Review` counts only when a person with write access, or a listed bot, posts it.
-  No automatic reviewer exists.
+- A `Review` counts only when a person with write access, or a listed bot, posts it. The
+  check reads the rubric header and the SHA, not the verdict. No automatic reviewer that it
+  trusts exists (`proposal-judge` covers ADRs and specs only).
+- The other repos run the check from a pinned `quilombo` commit, so a changed rule reaches
+  them only when each pin moves.
 
 ## Decision
 
@@ -50,8 +53,18 @@ owner. Rollout order, so that nothing gets stuck halfway:
 
 Renovate is turned on after step 3.
 
+The gate reads the result, not only the presence, of the review:
+
+- The review states a verdict. A blocking verdict keeps `pr-artifacts` red.
+- A pull request labelled `needs-owner` stays red until the owner approves its HEAD SHA.
+- The reviewer posts with its own GitHub App, separate from the pull request author.
+- The gate runs from a pinned commit, never from the pull request being judged, and the
+  required check is bound to the app that posts it.
+- With `pause: true` in the intent, update pull requests stay red.
+- `.github` has no code and stays outside: owner merges, no automatic merge.
+
 ### 3. Verification uses the released binary
-`Proof` runs the released `hkit` program (renamed `pixies` by ADR-015, `hkit` kept as
+The `Proof` of an update pull request runs the released `hkit` program (renamed `pixies` by ADR-015, `hkit` kept as
 alias), pinned by version and checksum, instead of a copied script. This covers the copies
 ADR-015 names (`run_record/1` and contract validation). The PR Artifact scripts stay in
 `quilombo`, because `hkit` has no such command.
@@ -75,6 +88,11 @@ notes, which can only **raise** the risk: a small update that announces a breaki
 becomes big, and a big one never becomes small. Release notes are untrusted data, never
 instructions.
 
+Always big, whatever the version says: a change to a workflow or Action (it runs with write
+tokens), a digest that changes under the same version, a version that is not SemVer, a
+release without a date, and anything else the preset cannot classify. Engines and models
+are never grouped.
+
 Renovate's own documentation excludes `0.x` from automatic merging, because SemVer lets
 it break at any time.
 
@@ -95,21 +113,26 @@ change. A check that enforces the commit format is not part of this proposal.
 
 ## Narrow exception to the merge rule
 Small dependency updates merge with no person looking, after step 3 and with all four
-artifacts green. This is an early, narrow part of the L3 pilot that `VISION.md` puts at
-`v1.0`, and an exception to the production merge rule of ADR-008 and to the accountable
-person of `REVIEW.md`, for dependency updates only. Every other merge is unchanged.
+artifacts green. This is an early, narrow part of the low-risk L3 pilot that `LAG-M-V1.0`
+lists, and an exception to the production merge rule of ADR-008 and to the accountable
+person of `REVIEW.md`, for dependency updates only. Every other merge is unchanged. Both
+`REVIEW.md` and `LAG-M-V0.4` record the exception.
 
 ## Consequences
-- An update to a workflow file in `quilombo` still waits for the owner, because
-  `CODEOWNERS` covers `.github/workflows`.
+- Workflow updates wait for the owner in every repo; each one gets a `CODEOWNERS` entry
+  for `.github/workflows`, since only `quilombo` has it today.
+- `tempo` runs `main` on the owner's Mac each night (`mac-medallion.yml`, when enabled), so
+  merged dependency code can reach it. Its runtime dependencies are `needs-owner`.
+- The ruleset requires up-to-date branches: each merge gives the other update branches a
+  new HEAD, which needs new `Proof` and `Review`.
 - Requiring a `Review` on every pull request makes the reviewer a single point of
   failure: when it is down, a person with write access has to post the review.
 - Forks are skipped by the publisher. Pull request creation is limited to collaborators,
   and **it is not verified** that the Renovate app can open one under that setting.
 
 ## Owner actions
-Install the Renovate app, merge and apply the ruleset changes, and change repository
-settings (auto-merge, if small updates merge by themselves; pull request creation, if the app is blocked).
+Create the reviewer's GitHub App, install the Renovate app, and merge and apply the
+OpenTofu changes (rulesets, auto-merge, and pull request creation if the app is blocked).
 
 ## Rollback
 Uninstall the app, or set the preset to disabled. Removing `pr-artifacts` from the

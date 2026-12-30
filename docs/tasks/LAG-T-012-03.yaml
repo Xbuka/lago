@@ -3,11 +3,12 @@ id: LAG-T-012-03
 spec: LAG-S-012
 milestone: LAG-M-V0.4
 repo: quilombo
-title: Require the four artifacts on every pull request
-objective: Make the check ask for Contract, Proof, Review and Decisions on every branch, render Contract from the active milestone when a pull request names none, then add pr-artifacts to the required checks. The publish workflow is added to the repos that lack it.
+title: Gate that requires the four artifacts and reads the verdict
+objective: Ask for Contract, Proof, Review and Decisions on every branch, fail on a blocking verdict, on needs-owner without the owner's approval of the HEAD SHA and on a paused intent, and trust the reviewer's app. Render Contract from the lago active milestone when the repo has none. Run the gate from a pinned commit, keep one writer of the pr-artifacts status, read Decisions only from the preset section and add scripts to CODEOWNERS.
 executor_hint: claude
 acs:
   - AC-2
+  - AC-5
 anchors:
   - path: scripts/pr_artifacts_check.ts
     symbol: evaluate
@@ -15,19 +16,18 @@ anchors:
   - path: scripts/pr_artifacts_auto.ts
     symbol: milestoneFor
     kind: function
-  - path: infra/github/variables.tf
-    symbol: repos
-    kind: config_key
 touch:
   - scripts/pr_artifacts_check.ts
   - scripts/pr_artifacts_check.test.ts
   - scripts/pr_artifacts_auto.ts
   - scripts/pr_artifacts_auto.test.ts
-  - infra/github/variables.tf
+  - .github/workflows/pr-artifacts.yml
+  - .github/workflows/pr-artifacts-publish.yml
+  - .github/CODEOWNERS
 tests_frozen: []
 verify_commands:
   - mise run test
   - mise run lint-workflows
-done_when: Check tests pass, the reviewer is live, and the owner has applied the ruleset.
-max_diff_lines: 500
+done_when: Gate tests pass and the reviewer's review is accepted.
+max_diff_lines: 700
 updated: "2026-12-30"

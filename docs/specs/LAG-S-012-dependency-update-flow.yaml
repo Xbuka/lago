@@ -16,6 +16,9 @@ in_scope:
   - A pre-release of hkit (renamed pixies by ADR-015) that the Proof step runs, pinned by version and checksum
   - A shared Renovate preset in quilombo whose pull request text feeds Contract and Decisions
   - Major updates and minor updates of 0.x dependencies wait for the owner, and other updates merge by themselves once all four artifacts are green
+  - The gate fails on a blocking review verdict or on needs-owner without the owner's approval, and runs from a pinned commit
+  - Workflow changes, changed digests and anything unclassified wait for the owner
+  - Each repo moves its pinned gate, adds the publisher, a CODEOWNERS entry for workflows, the preset and the Proof caller
   - A minimum release age of 7 days, skipped by security fixes, which still need the artifacts
   - Versions pinned by lockfile or commit SHA, small updates grouped weekly, and a Bench A-B for inference engines and models
   - Semantic Versioning 2.0.0 and Conventional Commits as the platform default, as ADR-016 describes
@@ -68,6 +71,24 @@ acs:
     oracle: artifacts listed on that pull request and a green pr-artifacts status
     recipe: enable the app on one repo and inspect its first update pull request
     threshold: "0 manual publications"
+  - id: AC-5
+    layer: unit
+    statement: A blocking verdict, or needs-owner without the owner's approval of the HEAD SHA, keeps the check red
+    oracle: offline tests of the artifact check
+    recipe: bun test scripts/pr_artifacts_check.test.ts
+    threshold: "100% pass"
+  - id: AC-6
+    layer: security
+    statement: Big and unclassified updates and workflow changes get needs-owner, a release younger than 7 days opens no pull request, and a security fix skips only the wait
+    oracle: preset tests and a Renovate dry run on fixtures
+    recipe: bun test renovate
+    threshold: "0 big updates eligible to merge by themselves"
+  - id: AC-7
+    layer: security
+    statement: A wrong checksum of the released binary fails the Proof step
+    oracle: check run of a caller with a tampered checksum
+    recipe: run the reusable step with a wrong checksum
+    threshold: "fails closed"
 tasks:
   - LAG-T-012-01
   - LAG-T-012-02
@@ -75,4 +96,11 @@ tasks:
   - LAG-T-012-04
   - LAG-T-012-05
   - LAG-T-012-06
+  - LAG-T-012-07
+  - LAG-T-012-08
+  - LAG-T-012-09
+  - LAG-T-012-10
+  - LAG-T-012-11
+  - LAG-T-012-12
+  - LAG-T-012-13
 updated: "2026-12-30"
