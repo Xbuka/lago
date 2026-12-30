@@ -20,7 +20,7 @@ out_of_scope:
   - Any credential, login or API key, which belongs to the owner
   - A third engine, including the OpenCode endpoint, which answers only with labels today
   - Changing which approvals wait for the owner
-  - "A System One triage in front of the judge, recorded in ADR-014 for a later proposal"
+  - "Jev triage with a local capoeira model, recorded in ADR-014 for a later proposal"
 anchors:
   - repo: tempo
     path: src/tempo_data/saci/proposal.py

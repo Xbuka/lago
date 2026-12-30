@@ -47,10 +47,13 @@ Codex is an agent with tools and it reads untrusted text on the owner's Mac. Bef
 
 The reserve is off until the owner signs Codex in on the runner. Which credential to use is the owner's choice: the OpenAI documentation advises against a ChatGPT login file in CI for public repositories (LAG-S-019).
 
-## Later: System One triage (owner's idea, not built)
-The owner wants judges to use a System One classifier, to judge better for much less. The shape to propose is a cascade: the classifier triages, and a model reviews only what is left. This is the calibrated decisions layer of the Decision Ladder (ADR-006, `VISION.md`).
+## Later: Jev triage with a local model (owner's idea, not built)
+The owner wants judges to use a System One classifier, to judge better for much less, and named the pair: Jev triages, and a model served by `capoeira` reviews what is left. This is the lower part of the Decision Ladder (ADR-006, `VISION.md`). Codex stays the reserve meanwhile.
 
-Two limits apply to that proposal. The classifier answers with labels only, so a finding still needs a model. It approves nothing on its own until it is calibrated on a gold set the owner signed off, with no under-classification (`TEM-S-008`).
+- The local model is reached through `capoeira` on loopback, never through Ollama, which ADR-006 prohibits.
+- Jev answers with labels only, so a finding still needs a model. Jev needs its own key, which belongs to the owner.
+- The local review uses the Mac's GPU, so it waits its turn behind other GPU jobs.
+- Quality is measured before any switch: run the pair on the `saci` gold set and on past pull requests, next to the current reviewer. It approves nothing on its own until the owner signs off the gold set and the run shows no under-classification (`TEM-S-008`).
 
 ## Record
 The verdict is a pull request comment and the `proposal-judge` status. The judge workflow also copies it, with the rubric used, into the pull request's `Review` artifact for that commit. A verdict alone does not count as the rubric review that `pr-artifacts` asks for.
