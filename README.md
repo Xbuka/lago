@@ -18,3 +18,11 @@ brain:
 - Global milestones (`alpha` → `v1.0`): `docs/milestones/`
 - Read vs Write: `indio` CLI reads strictly from `main` (optional thin MCP adapter later for shell-less clients); updates arrive strictly via PR validated by JSON Schema.
 - Platform Infra (`OpenTofu`, reusable CI/CD, releases, deploy, secrets) lives separately in `Xbuka/quilombo`.
+
+## Setup
+
+```bash
+mise install   # installs the pinned tools and the secret-scan Git hook
+```
+
+The secret check is shared by every repo of the org: [how it works](https://github.com/Xbuka/quilombo/blob/main/docs/secrets.md).
