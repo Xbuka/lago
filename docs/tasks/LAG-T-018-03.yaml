@@ -2,22 +2,21 @@ schema_version: task/1
 id: LAG-T-018-03
 spec: LAG-S-018
 milestone: LAG-M-V0.4
-repo: lago
-title: Tell agents which account they use
-objective: Add to the agent entrypoint and the practices that agents use the agent account only, never the owner's, and never approve a pull request.
+repo: quilombo
+title: Add the callers to every repository and run the two cases
+objective: Move the script pins to the commit with the gate filter, add the signal and caller workflows to the other repositories, open the evidence-gitops pull request with the app and run one normal and one needs-owner pull request.
 executor_hint: claude
 acs:
-  - AC-2
+  - AC-3
 anchors:
-  - path: AGENTS.md
-    symbol: Things Agents Get Wrong
-    kind: section
+  - path: .github/workflows/agent-pr.yml
+    symbol: agent-pr
+    kind: file_new
 touch:
-  - AGENTS.md
-  - docs/standards/APP_PRACTICES.md
+  - .github/workflows/agent-pr.yml
 tests_frozen: []
 verify_commands:
-  - mise run secret-scan
-done_when: The rule is in the reading order of an agent.
-max_diff_lines: 30
+  - actionlint
+done_when: Both cases merge without bypass.
+max_diff_lines: 250
 updated: "2026-12-30"

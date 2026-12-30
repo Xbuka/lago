@@ -3,23 +3,21 @@ id: LAG-T-018-01
 spec: LAG-S-018
 milestone: LAG-M-V0.4
 repo: quilombo
-title: Declare the agent account as a collaborator with write
-objective: Declare the agent account with push permission on each managed repository, taking the login from a variable whose default is empty and declares nothing. It can merge before the account exists.
+title: Add the agent pull request workflows, environment and gate filter
+objective: Add the reusable and caller workflows, the agent-pr environment of every repository and the gate filter for app posted owner reviews, with tests.
 executor_hint: claude
 acs:
   - AC-1
+  - AC-2
 anchors:
-  - path: infra/github/collaborators.tf
-    symbol: agent
+  - path: .github/workflows/reusable-agent-pr.yml
+    symbol: agent-pr
     kind: file_new
 touch:
-  - infra/github/collaborators.tf
-  - infra/github/variables.tf
-  - infra/github/README.md
+  - .github/workflows/reusable-agent-pr.yml
 tests_frozen: []
 verify_commands:
-  - tofu -chdir=infra/github validate
-  - mise run secret-scan
-done_when: The plan of the pull request shows no change while the login is empty.
-max_diff_lines: 60
+  - bun test
+done_when: The change is merged and applied.
+max_diff_lines: 250
 updated: "2026-12-30"

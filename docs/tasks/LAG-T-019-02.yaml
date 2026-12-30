@@ -1,0 +1,26 @@
+schema_version: task/1
+id: LAG-T-019-02
+spec: LAG-S-019
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Pass the reserve option from the reusable workflows
+objective: Add an input, empty by default, that the judge and the reviewer pass to tempo.
+executor_hint: claude
+acs:
+  - AC-5
+anchors:
+  - path: .github/workflows/reusable-proposal-judge.yml
+    symbol: judge
+    kind: config_key
+  - path: .github/workflows/reusable-auto-review.yml
+    symbol: review
+    kind: config_key
+touch:
+  - .github/workflows/reusable-proposal-judge.yml
+  - .github/workflows/reusable-auto-review.yml
+tests_frozen: []
+verify_commands:
+  - actionlint .github/workflows/*.yml
+done_when: An empty input leaves the command as it was and a filled one adds the option.
+max_diff_lines: 60
+updated: "2026-12-30"

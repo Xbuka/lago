@@ -22,7 +22,7 @@ concurrency:
 jobs:
   proposal-judge:
     if: github.event.workflow_run.event == 'pull_request'
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@0c9fcd1ce8915621a2b94da02cbdf743a8b69942
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@530947979f797cc0a2b2283e4d7e3b430f8957d5 # TEM-T-008-02
     with:
       head_sha: ${{ github.event.workflow_run.head_sha }}
       enabled: true

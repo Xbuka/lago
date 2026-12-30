@@ -3,23 +3,20 @@ id: LAG-T-018-02
 spec: LAG-S-018
 milestone: LAG-M-V0.4
 repo: quilombo
-title: Create the agent account and connect the agents to it
-objective: The owner creates the machine account, sets its login in the variable of LAG-T-018-01 and in the README, accepts its invitations, connects Claude to it, puts its token on the Mac for agents and replaces GITOPS_TOKEN if it is his.
+title: Store the key of the author app
+objective: The owner stores the private key of boiuna-author in each agent-pr environment after the apply.
 executor_hint: owner
 acs:
-  - AC-1
-  - AC-2
+  - AC-3
 anchors:
   - path: infra/github/README.md
-    symbol: agent account
+    symbol: Author app
     kind: section
 touch:
   - infra/github/README.md
-  - infra/github/variables.tf
 tests_frozen: []
 verify_commands:
-  - tofu -chdir=infra/github validate
   - mise run secret-scan
-done_when: The account has two-factor sign-in, its tokens expire and reach only the agent repositories, cloud and Mac pull requests are authored by it, GITOPS_TOKEN is unset or belongs to it, its bypass is refused and the owner merges a needs-owner pull request without bypass.
+done_when: The secrets exist.
 max_diff_lines: 20
 updated: "2026-12-30"

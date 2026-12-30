@@ -1,0 +1,62 @@
+schema_version: spec/1
+id: LAG-S-018
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Open agent pull requests with a GitHub App so the owner can approve them
+why: Agents open pull requests as the owner, who cannot approve his own and has to bypass the ruleset.
+delivery: draft
+risk_class: high
+owner_only: false
+depends_on: []
+in_scope:
+  - A workflow run from main that opens the pull request of a pushed agent branch with the app and turns auto-merge on
+  - The app key in an environment secret readable from main only, with the environments declared in OpenTofu
+  - The pr-artifacts gate ignoring owner review comments posted through an app
+  - Script pins and caller workflows in every repository, and the evidence-gitops pull request opened with the app
+out_of_scope:
+  - Agents creating the app or storing its key, which only the owner does
+  - A written rule, a restricted token or a check against pull requests opened by hand
+  - A separate user account for agents
+  - Changes to rulesets or required checks
+anchors:
+  - repo: quilombo
+    path: .github/workflows/reusable-agent-pr.yml
+    symbol: agent-pr
+    kind: file_new
+  - repo: quilombo
+    path: infra/github/agent_pr_environment.tf
+    symbol: agent_pr
+    kind: file_new
+  - repo: quilombo
+    path: scripts/pr_artifacts_check.ts
+    symbol: trustedReviews
+    kind: function
+verify_layers:
+  - unit
+  - security
+  - acceptance
+acs:
+  - id: AC-1
+    layer: security
+    statement: The job that reads the key runs on a GitHub-hosted runner from main only, never checks out the branch, treats commit text as data and refuses forks
+    oracle: review of the workflow and a branch whose commit message holds shell syntax
+    recipe: actionlint on the workflow and one hostile branch
+    threshold: "0 executed branch content"
+  - id: AC-2
+    layer: unit
+    statement: A review comment from an owner login posted through an app does not count, and other trusted reviews still do
+    oracle: offline tests of the gate
+    recipe: bun test scripts/pr_artifacts_check.test.ts
+    threshold: "100% pass"
+  - id: AC-3
+    layer: acceptance
+    statement: A pushed agent branch gets a pull request authored by the app that merges once green, and the owner approves a needs-owner one without bypass
+    oracle: the pull request timelines
+    recipe: run one normal and one needs-owner pull request end to end
+    threshold: "0 bypass merges"
+tasks:
+  - LAG-T-018-01
+  - LAG-T-018-02
+  - LAG-T-018-03
+updated: "2026-12-30"
