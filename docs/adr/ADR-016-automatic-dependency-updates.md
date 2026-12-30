@@ -2,9 +2,9 @@
 type: ADR
 id: LAG-ADR-016
 title: "ADR-016: Automatic Dependency Updates Under the Same Gates as Any Change, and Release Versioning"
-description: "Proposal: Renovate opens update pull requests, an automatic reviewer reviews them, the four PR Artifacts are required on every pull request, and everything on main ships with the current milestone."
+description: "Renovate opens update pull requests, an automatic reviewer reviews them, the four PR Artifacts are required on every pull request, and everything on main ships with the current milestone."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-30
 tags: [adr, dependencies, renovate, pr-artifacts, review, release, versioning]
 related:
@@ -16,7 +16,8 @@ related:
 # ADR-016: Automatic Dependency Updates Under the Same Gates as Any Change
 
 ## Status
-**Proposed (2026-12-30).** Nothing is implemented. The dependency rules are not approved yet.
+**Accepted (2026-12-30)** by the owner. Nothing is implemented. `LAG-S-012` stays `draft`:
+starting the implementation needs a separate go-ahead.
 
 ## Context
 Nothing in `Xbuka` opens a pull request when a dependency releases a new version.
@@ -55,11 +56,11 @@ alias), pinned by version and checksum, instead of a copied script. This covers 
 ADR-015 names (`run_record/1` and contract validation). The PR Artifact scripts stay in
 `quilombo`, because `hkit` has no such command.
 
-### 4. Rules for external dependencies (suggested, not yet approved)
+### 4. Rules for external dependencies
 These rules read the **dependency's** version number. They have nothing to do with our
 milestone versions.
 
-| Rule | Proposal |
+| Rule | Decision |
 | --- | --- |
 | Small (`patch`, and `minor` from `1.0` on; `patch` in `0.x`) | merges by itself with all four artifacts green |
 | Big (`major`, and a `minor` in `0.x`) | `needs-owner`, waits for the owner |
@@ -92,13 +93,11 @@ included).
 Today's release scripts only map a milestone to `x.y.0`, so patch releases need a later
 change. A check that enforces the commit format is not part of this proposal.
 
-## Open questions for the owner
-1. **Are the rules of section 4 right?**
-2. **The merge without a person** in that table goes beyond what is allowed today:
-   ADR-008 keeps unsupervised production merges off, `REVIEW.md` keeps a person accountable
-   for merges, and `VISION.md` puts the low-risk L3 pilot at `v1.0`. Approving the table
-   means allowing it for dependency updates only, after step 3, as a narrow part of that
-   pilot. Otherwise every update waits for the owner.
+## Narrow exception to the merge rule
+Small dependency updates merge with no person looking, after step 3 and with all four
+artifacts green. This is an early, narrow part of the L3 pilot that `VISION.md` puts at
+`v1.0`, and an exception to the production merge rule of ADR-008 and to the accountable
+person of `REVIEW.md`, for dependency updates only. Every other merge is unchanged.
 
 ## Consequences
 - An update to a workflow file in `quilombo` still waits for the owner, because
