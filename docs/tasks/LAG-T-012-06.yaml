@@ -1,0 +1,24 @@
+schema_version: task/1
+id: LAG-T-012-06
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Shared Renovate preset
+objective: Add the preset and its tests with pull request notes for Contract and a Decisions section and the dependency rules of ADR-016 (needs-owner on major, 0.x minor, workflow changes, changed digests and anything unclassified, 7 day minimum release age except security fixes, pinned digests, weekly group of small updates without engines and models, bench label for those, auto-merge only for the rest).
+executor_hint: claude
+acs:
+  - AC-4
+  - AC-6
+anchors:
+  - path: renovate/default.json
+    symbol: packageRules
+    kind: file_new
+touch:
+  - renovate/default.json
+  - renovate/default.test.ts
+tests_frozen: []
+verify_commands:
+  - mise run test
+done_when: Preset tests pass and a dry run classifies the fixtures as ADR-016 says.
+max_diff_lines: 400
+updated: "2026-12-30"

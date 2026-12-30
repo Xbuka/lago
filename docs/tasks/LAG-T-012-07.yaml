@@ -1,0 +1,27 @@
+schema_version: task/1
+id: LAG-T-012-07
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Require pr-artifacts and allow auto-merge
+objective: After the reviewer runs and every repo has moved to the new gate, add pr-artifacts to the required checks bound to its app, and allow auto-merge. Confirm first that the check reports on every kind of pull request of each repo, including those opened by a workflow, and that the plan deletes and replaces nothing. Change pull request creation only if the Renovate app is blocked.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: infra/github/variables.tf
+    symbol: repos
+    kind: config_key
+touch:
+  - infra/github/variables.tf
+  - infra/github/rulesets.tf
+  - infra/github/repos.tf
+  - infra/github/contribution.tf
+tests_frozen: []
+verify_commands:
+  - tofu -chdir=infra/github validate
+  - mise run test
+done_when: The owner has applied it and a pull request missing an artifact cannot merge.
+max_diff_lines: 120
+updated: "2026-12-30"

@@ -1,0 +1,23 @@
+schema_version: task/1
+id: LAG-T-012-01
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Make tests required checks where they are missing
+objective: Add schema-check to lago, rust-linux to capoeira and adlc-and-test to paje, and confirm that every code repo has a required test check.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: infra/github/variables.tf
+    symbol: repos
+    kind: config_key
+touch:
+  - infra/github/variables.tf
+tests_frozen: []
+verify_commands:
+  - tofu -chdir=infra/github validate
+  - mise run test
+done_when: The plan shows only the added checks and the owner has applied it.
+max_diff_lines: 80
+updated: "2026-12-30"
