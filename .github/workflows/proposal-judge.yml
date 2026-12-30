@@ -2,7 +2,7 @@ name: proposal-judge
 
 # Runs from `main` (pull_request_target), so a PR cannot edit its own judge.
 # The status `proposal-judge` is set on every PR; only ADR and spec changes reach the Mac runner,
-# and only while the repository variable PROPOSAL_JUDGE_ENABLED is `true`.
+# while `enabled` below is true.
 
 on:
   pull_request_target:
@@ -21,4 +21,6 @@ jobs:
   proposal-judge:
     # An edit matters only when it changes the base branch.
     if: github.event.action != 'edited' || github.event.changes.base != null
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@3cf5663c892606ca72b9e31063e42826b5dc2ddf
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@d56b339b0249f8c89d0dc9ee21f17cced90a309b
+    with:
+      enabled: true
