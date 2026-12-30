@@ -4,7 +4,7 @@ spec: LAG-S-018
 milestone: LAG-M-V0.4
 repo: quilombo
 title: Create the agent account and connect the agents to it
-objective: The owner creates the machine account, accepts its invitations, connects Claude to it, puts its token on the Mac for agents and replaces GITOPS_TOKEN if it is his.
+objective: The owner creates the machine account, sets its login in the variable of LAG-T-018-01 and in the README, accepts its invitations, connects Claude to it, puts its token on the Mac for agents and replaces GITOPS_TOKEN if it is his.
 executor_hint: owner
 acs:
   - AC-2
@@ -14,9 +14,10 @@ anchors:
     kind: section
 touch:
   - infra/github/README.md
+  - infra/github/variables.tf
 tests_frozen: []
 verify_commands:
   - mise run secret-scan
-done_when: A pull request from a cloud session is authored by the agent account.
+done_when: A needs-owner pull request from a cloud session is authored by the agent account and the owner merges it without bypass.
 max_diff_lines: 20
 updated: "2026-12-30"

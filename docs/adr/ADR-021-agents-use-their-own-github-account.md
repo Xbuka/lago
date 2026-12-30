@@ -58,15 +58,23 @@ It is a collaborator with **write** on the repositories agents work in, declared
 
 ### 3. Agents hold only that account
 Claude cloud sessions are connected to it in place of the owner's account. Agents on the Mac
-get its token, not the owner's `gh` login. `GITOPS_TOKEN`, if set, belongs to it.
+get its token, not the owner's `gh` login. `GITOPS_TOKEN`, if set, belongs to it; that
+workflow only pushes a branch and opens a pull request. Each token has an expiry, reaches only
+the repositories agents work in and has no permission to edit workflows unless a task needs it.
 
 ### 4. Nothing else changes
 Rulesets, required checks and the gate stay as they are. The gate already ignores a review by
-the pull request author, and `/answer` already counts only from the owner's user id.
+the pull request author, and `/answer` already counts only from the owner's user id. The
+account can approve pull requests of others (the owner's, Renovate's), but the gate's owner
+approval counts only the owner's login and the account is in no `CODEOWNERS` line. Its review
+comments on those pull requests count as a trusted review, as agent comments on Renovate pull
+requests already do.
 
 ## Limits
 - On the Mac the separation is a convention while agents run as the owner's macOS user,
   which can read his `gh` login. A separate macOS user closes it.
+- A fine-grained token may require the account to be an organization member rather than an
+  outside collaborator (not verified).
 - Claude cloud sessions can then reach only what the machine account can reach, so it must
   also be added to any personal repository he wants them to work on.
 - Not verified: that connecting Claude to the machine account keeps the existing projects

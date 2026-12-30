@@ -4,7 +4,7 @@ spec: LAG-S-018
 milestone: LAG-M-V0.4
 repo: quilombo
 title: Declare the agent account as a collaborator with write
-objective: After the owner creates the account, add it with push permission to each managed repository, taking the login from a variable that declares nothing while empty.
+objective: Declare the agent account with push permission on each managed repository, taking the login from a variable whose default is empty and declares nothing. It can merge before the account exists.
 executor_hint: claude
 acs:
   - AC-1
@@ -20,6 +20,6 @@ tests_frozen: []
 verify_commands:
   - tofu -chdir=infra/github validate
   - mise run secret-scan
-done_when: The plan of the pull request shows only new collaborators, all with push.
+done_when: The plan of the pull request shows no change while the login is empty.
 max_diff_lines: 60
 updated: "2026-12-30"
