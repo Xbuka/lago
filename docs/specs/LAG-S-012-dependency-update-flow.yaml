@@ -15,7 +15,9 @@ in_scope:
   - Require Contract, Proof, Review and Decisions on every pull request and add pr-artifacts to the required checks
   - A pre-release of hkit (renamed pixies by ADR-015) that the Proof step runs, pinned by version and checksum
   - A shared Renovate preset in quilombo whose pull request text feeds Contract and Decisions
-  - Major updates wait for the owner
+  - Major updates and minor updates of 0.x dependencies wait for the owner, and other updates merge by themselves once all four artifacts are green
+  - A minimum release age of 7 days, skipped by security fixes, which still need the artifacts
+  - Versions pinned by lockfile or commit SHA, small updates grouped weekly, and a Bench A-B for inference engines and models
   - The versioning rule of ADR-016
 out_of_scope:
   - Installing the Renovate app, applying rulesets and changing repository settings, which belong to the owner

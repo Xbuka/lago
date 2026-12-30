@@ -16,7 +16,7 @@ related:
 # ADR-016: Automatic Dependency Updates Under the Same Gates as Any Change
 
 ## Status
-**Proposed (2026-12-30).** Nothing is implemented. Two questions are open (see below).
+**Proposed (2026-12-30).** Nothing is implemented. The dependency rules are not approved yet.
 
 ## Context
 Nothing in `Xbuka` opens a pull request when a dependency releases a new version.
@@ -55,9 +55,22 @@ alias), pinned by version and checksum, instead of a copied script. This covers 
 ADR-015 names (`run_record/1` and contract validation). The PR Artifact scripts stay in
 `quilombo`, because `hkit` has no such command.
 
-### 4. Big and small updates
-A **major** update is big: it gets `needs-owner` and waits for the owner. Other updates
-are small. Both kinds need all four artifacts.
+### 4. Rules for external dependencies (suggested, not yet approved)
+These rules read the **dependency's** version number. They have nothing to do with our
+milestone versions.
+
+| Rule | Proposal |
+| --- | --- |
+| Small (`patch`, and `minor` from `1.0` on; `patch` in `0.x`) | merges by itself with all four artifacts green |
+| Big (`major`, and a `minor` in `0.x`) | `needs-owner`, waits for the owner |
+| Release age | at least 7 days old before the pull request opens, against compromised releases |
+| Security fix | skips the wait, never the artifacts |
+| Pinning | exact versions in lockfiles and commit SHAs; they change only by pull request |
+| Inference engines and models | also need a performance comparison (`bench` label, `Bench A-B`) |
+| Grouping | small updates in one weekly pull request; big ones one by one |
+
+Renovate's own documentation excludes `0.x` from automatic merging, because SemVer lets
+it break at any time.
 
 ### 5. Versioning
 - Everything on `main`, updates included, ships with the current milestone (`v0.4` as
@@ -67,12 +80,11 @@ are small. Both kinds need all four artifacts.
 - `x.x.1` is kept for when outside users depend on a released version.
 
 ## Open questions for the owner
-1. **Does a `0.x` minor bump (`0.3` to `0.4`) count as major?** Suggested: yes, because
-   before `1.0` it often breaks.
-2. **May a small update merge with no person looking?** ADR-008 keeps unsupervised
-   production merges off, `REVIEW.md` keeps a person accountable for merges, and
-   `VISION.md` puts the low-risk L3 pilot at `v1.0`. Suggested: allow it for dependency
-   updates only, after step 3, with all gates green, as an early and narrow part of that
+1. **Are the rules of section 4 right?**
+2. **The merge without a person** in that table goes beyond what is allowed today:
+   ADR-008 keeps unsupervised production merges off, `REVIEW.md` keeps a person accountable
+   for merges, and `VISION.md` puts the low-risk L3 pilot at `v1.0`. Approving the table
+   means allowing it for dependency updates only, after step 3, as a narrow part of that
    pilot. Otherwise every update waits for the owner.
 
 ## Consequences
@@ -85,7 +97,7 @@ are small. Both kinds need all four artifacts.
 
 ## Owner actions
 Install the Renovate app, merge and apply the ruleset changes, and change repository
-settings (auto-merge, if question 2 is yes; pull request creation, if the app is blocked).
+settings (auto-merge, if small updates merge by themselves; pull request creation, if the app is blocked).
 
 ## Rollback
 Uninstall the app, or set the preset to disabled. Removing `pr-artifacts` from the

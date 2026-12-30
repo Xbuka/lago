@@ -4,7 +4,7 @@ spec: LAG-S-012
 milestone: LAG-M-V0.4
 repo: quilombo
 title: Shared Renovate preset
-objective: Add the preset with pull request notes for Contract and a Decisions section, needs-owner on major updates and pinned action digests. Set the merge rule from the answers to the open questions of ADR-016.
+objective: Add the preset with pull request notes for Contract and a Decisions section and the dependency rules of ADR-016 as approved by the owner (needs-owner on major and 0.x minor, 7 day minimum release age except security fixes, pinned digests, weekly group of small updates, bench label for inference engines and models).
 executor_hint: claude
 acs:
   - AC-4
