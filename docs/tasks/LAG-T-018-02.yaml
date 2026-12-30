@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-018-02
+spec: LAG-S-018
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Declare the agent-pr environment in every repository
+objective: Add the agent-pr environment with a main only deployment branch policy for each managed repository.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: infra/github/environments.tf
+    symbol: agent_pr
+    kind: config_key
+touch:
+  - infra/github/environments.tf
+tests_frozen: []
+verify_commands:
+  - mise run secret-scan
+done_when: The plan shows only new environments and policies.
+max_diff_lines: 60
+updated: "2026-12-30"

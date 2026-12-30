@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-018-01
+spec: LAG-S-018
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Ignore app-posted owner reviews in the gate
+objective: Make trustedReviews skip a review comment from an owner login that was posted through a GitHub App, with offline tests.
+executor_hint: claude
+acs:
+  - AC-2
+anchors:
+  - path: scripts/pr_artifacts_check.ts
+    symbol: trustedReviews
+    kind: function
+touch:
+  - scripts/pr_artifacts_check.ts
+tests_frozen: []
+verify_commands:
+  - mise run secret-scan
+done_when: The new tests pass and the change is merged before any caller workflow is enabled.
+max_diff_lines: 80
+updated: "2026-12-30"

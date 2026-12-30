@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-018-03
+spec: LAG-S-018
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Create the app, its variable and its secrets
+objective: The owner creates boiuna-author, installs it, stores the client id as an organization variable and the key as an environment secret in each repository.
+executor_hint: owner
+acs:
+  - AC-3
+anchors:
+  - path: infra/github/README.md
+    symbol: boiuna-author
+    kind: section
+touch:
+  - infra/github/README.md
+tests_frozen: []
+verify_commands:
+  - mise run secret-scan
+done_when: The variable and the secrets exist.
+max_diff_lines: 20
+updated: "2026-12-30"

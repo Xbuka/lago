@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-018-04
+spec: LAG-S-018
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Add the reusable agent pull request workflow and its callers
+objective: Add the reusable workflow, the signal and caller workflows per repository, move evidence-gitops to the app token and tell agents to push instead of opening pull requests.
+executor_hint: claude
+acs:
+  - AC-3
+anchors:
+  - path: .github/workflows/reusable-agent-pr.yml
+    symbol: agent-pr
+    kind: file_new
+touch:
+  - .github/workflows/reusable-agent-pr.yml
+tests_frozen: []
+verify_commands:
+  - mise run secret-scan
+done_when: A pushed agent branch gets a pull request authored by the app.
+max_diff_lines: 250
+updated: "2026-12-30"
