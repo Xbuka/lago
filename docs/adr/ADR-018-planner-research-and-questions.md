@@ -2,9 +2,9 @@
 type: ADR
 id: LAG-ADR-018
 title: "ADR-018: The Planner Researches, Proposes and Asks in the Pull Request"
-description: "Proposal: before a spec is approved, the planner reads what we already decided, researches what is new, offers two or three options, and asks the owner only for decisions, in the pull request."
+description: "Before a spec is approved, the planner reads what we already decided, researches what is new, offers two or three options, and asks the owner only for decisions, in the pull request."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-30
 tags: [adr, planner, spec, research, questions, pr-artifacts]
 related:
@@ -17,7 +17,7 @@ related:
 # ADR-018: The Planner Researches, Proposes and Asks in the Pull Request
 
 ## Status
-**Proposed.** Waiting for the owner's answers to the questions at the end. Nothing is built.
+**Accepted (2026-12-30)** by the owner, who took every recommendation of round 1. Nothing is built.
 
 ## Context
 A spec is only as good as what was settled before it was written. Today the gaps show up
@@ -158,48 +158,44 @@ the rule in section 5 would reject it, so the first answer on this pull request 
 - **Exit:** one real intent goes from answers on a phone to a recorded decision without chat.
 
 ## Questions (round 1)
-Answer with a new comment, for example:
-
-```
-/answer
-1 yes
-2 A
-```
+The owner answered all five in chat on 2026-12-30 by taking every recommendation. The
+automation does not exist yet, so no `/answer` comment was involved.
 
 ### Q1. Where does the automated planner run?
-Status: open
+Status: answered
+Answer: A, Claude Code on a GitHub runner with a subscription token stored as a repository
+secret, with no shell and an output scan.
 
-- A: Claude Code on a GitHub runner, with a subscription token stored as a repository secret.
-  Works with the Mac off. The model process holds the token while reading untrusted text, so
-  a successful injection could try to leak it.
-- B: Claude Code on the Mac runner, like the judge. No repository secret, but the Mac must be
-  awake and reads that text.
-- C: inside `grio` on the Mac.
-
-Recommendation: **A**, with no shell and an output scan. Your machine stays out of it.
+- Why: it works with the Mac off and keeps untrusted text off the owner's machine. The
+  remaining risk is that a successful injection tries to leak the token.
+- Not B (Claude Code on the Mac runner): the Mac must be awake and would read that text.
+- Not C (inside `grio`): it needs `grio` running for every proposal.
 
 ### Q2. How strong must the proof be that an answer is yours?
-Status: open
+Status: answered
+Answer: A, the owner's account, no app, and the `/answer` line.
 
-- A: your account, no app, and the `/answer` line. Agents with your token could still fake it.
-- B: first give local agents their own GitHub account. Closes that hole, and you set it up.
-
-Recommendation: **A** for now, and B before answers ever authorize anything but a document.
+- Why: enough while an answer only shapes a document that the owner can read in the diff.
+- Not B yet (a separate GitHub account for local agents): it is more setup now. It is
+  required before an answer authorizes anything but a document.
 
 ### Q3. May `Questions` become a sixth PR artifact, updating the list in your intent?
-Status: open
+Status: answered
+Answer: yes. The intent, vision, practices and glossary change in `LAG-T-014-01`.
 
-Recommendation: **yes**.
+- Why: review surfaces belong in PR artifacts.
+- Not keeping five: the questions would have no place of their own.
 
 ### Q4. Which milestone?
-Status: open
+Status: answered
+Answer: A, v0.4.
 
-- A: v0.4, where this pull request lists it for now.
-- B: v1.0.
-
-Recommendation: **A**, because it lowers the rework the next specs would cause.
+- Why: it lowers the rework the next specs would cause.
+- Not v1.0: the gain would wait for the whole of v0.4.
 
 ### Q5. Should a proposal stay a draft, and unmerged, while a question is open?
-Status: open
+Status: answered
+Answer: yes.
 
-Recommendation: **yes**.
+- Why: a draft cannot be merged, so nothing is approved by accident.
+- Not merging with open questions: the decision would be recorded before it was made.

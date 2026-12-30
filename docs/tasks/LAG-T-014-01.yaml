@@ -4,7 +4,7 @@ spec: LAG-S-014
 milestone: LAG-M-V0.4
 repo: lago
 title: Write the planning method
-objective: Write docs/standards/PLANNING.md covering what to read first, when and how to research, how to compare options, the exact question block with its fixture, and how to ask, keeping the pull request a draft while a question is open. Add it to the reading order and, if the owner agreed, add Questions to the artifact list in the intent. Accept ADR-018 with the answers.
+objective: Write docs/standards/PLANNING.md covering what to read first, when and how to research, how to compare options, the exact question block with its fixture, and how to ask, keeping the pull request a draft while a question is open. Add it to the reading order and add Questions to the artifact list in the intent, vision, practices and glossary, as agreed in ADR-018.
 executor_hint: claude
 acs:
   - AC-1

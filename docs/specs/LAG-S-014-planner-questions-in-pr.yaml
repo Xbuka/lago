@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Let the planner research, propose options and ask the owner in the pull request
 why: Gaps in a spec show up late as rework or chat questions, and answers given in chat are lost.
-delivery: draft
+delivery: approved
 risk_class: high
 owner_only: false
 depends_on: []
