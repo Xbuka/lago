@@ -41,7 +41,7 @@ The workflow comes from `main` (`workflow_run`, because GitHub blocks `pull_requ
 - The runner is registered on `lago` and `quilombo` under a separate macOS user. The switch is the `enabled` input of the caller workflow, not a repository variable.
 
 ## Record
-The verdict is a pull request comment and the `proposal-judge` status. It is also copied, with the rubric used, into the pull request's `Review` artifact for that commit. A verdict alone does not count as the rubric review that `pr-artifacts` asks for.
+The verdict is a pull request comment and the `proposal-judge` status. The judge workflow also copies it, with the rubric used, into the pull request's `Review` artifact for that commit. A verdict alone does not count as the rubric review that `pr-artifacts` asks for.
 
 ## What Is Left to Change
 1. Move the canonical rubric (`evals/saci/rubric.json`) and add a verdict schema to `lago`; `tempo` keeps a mirror checked in CI, and keeps the gold set.
