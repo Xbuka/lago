@@ -56,8 +56,10 @@ line number:
   step that has the files of every repo.
 
 ### 2. Generated files, never edited by hand
-The generator writes a machine file (`dependency_graph/1`) and a Mermaid view, with the
-commit of each repo it read. It lives in `quilombo` beside `status.ts`; contracts, schema and
+The generator writes a machine file (`docs/graph/generated/platform.json`,
+`dependency_graph/1`) and a Mermaid view (`docs/graph/generated/platform.md`), with the
+commit of each repo it read. The declared edges stay outside that folder, in
+`docs/graph/flows.yaml`. It lives in `quilombo` beside `status.ts`; contracts, schema and
 declared edges live in `lago`.
 
 ### 3. GitOps into `lago`
@@ -72,10 +74,10 @@ The graph is read by the end-to-end job; this decision only fixes the rule.
    section 1) until no new node appears, and run the tests of the flows reached.
 2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
    head, so a pull request can add an edge but cannot remove one to skip its own test.
-3. A changed path runs **every** flow (fail closed) when it maps to no node, or only to
-   nodes from which no flow is reached. A repo node is never a catch-all for its paths.
-4. A new or modified test always runs, whether or not its flow was reached, and a scheduled
-   full run catches a wrong map.
+3. A new or modified end-to-end test always runs, whether or not its flow was reached.
+4. Any other changed path runs **every** flow (fail closed) when it maps to no node, or only
+   to nodes from which no flow is reached. A repo node is never a catch-all for its paths.
+   A scheduled full run catches a wrong map.
 
 For infrastructure, a flow is tested by its behaviour in an environment created for the test
 and destroyed after it, not by repeating the declaration. Which environment that is, and what

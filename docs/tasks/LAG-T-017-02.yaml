@@ -4,7 +4,7 @@ spec: LAG-S-017
 milestone: LAG-M-V0.4
 repo: quilombo
 title: Generate the graph and select the affected flows
-objective: Add a deterministic generator that reads checkouts of the seven repos as data, extracts edges, merges the declared ones and fails on a missing anchor, writes the machine file and the Mermaid view, and rejects secrets, addresses, ports and absolute paths in them. List the flows and tests affected by changed paths over the union of the lago main graph and the pull request head graph, always running new or modified tests and every flow when a path maps to no node or reaches no flow.
+objective: Add a deterministic generator that reads checkouts of the seven repos as data, extracts edges, merges the declared ones and fails on a missing anchor, writes the machine file and the Mermaid view, and rejects secrets, addresses, ports and absolute paths in them. List the flows and tests affected by changed paths over the union of the lago main graph and the pull request head graph, always running new or modified tests and every flow when any other path maps to no node or reaches no flow.
 executor_hint: claude
 acs:
   - AC-2
