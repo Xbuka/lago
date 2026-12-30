@@ -26,28 +26,41 @@ related:
 ### 1. A scheduled job on the Mac, not a hook
 A `launchd` job collects new data, encrypts it and uploads it. Hooks make no network call and need no change. The job reads the agents' stores without writing to them; a live SQLite store is copied with the SQLite backup API into a private temporary directory that is removed after upload. No new Bronze location is created.
 
+- **Batches:** at most one object per class per day, split into parts when large, with a daily cap on objects and bytes. Reaching the cap stops the job and raises a local alert.
+- **Metadata inside:** object names are opaque, so each archive carries its own encrypted manifest (source, offsets, hashes). The history can be rebuilt from the bucket alone.
+- **Confirmed uploads only:** the local manifest is written after the provider confirms the upload and its checksum.
+- **Silent failure:** the job alerts when nothing was uploaded for 3 days, and uploads a records batch daily, empty if need be, so CI can fail on a stale bucket.
+- **SQLite stores** are not append-only: each backup is a whole compressed snapshot, which counts toward volume.
+
 ### 2. Two data classes, two `age` keys
 | Class | Content | Recipient | Private key lives in |
 | --- | --- | --- | --- |
-| Raw | Sessions and `hook_events` | raw key | The owner's password manager only. Never on the Mac's disk or Keychain, never in GitHub |
+| Raw | Sessions, `hook_events` and rejected records | raw key | The owner's password manager, plus one offline copy away from the Mac. Never on the Mac's disk or Keychain, never in GitHub |
 | Records | `run_record/1` | raw key and CI key | CI key: a GitHub environment secret |
 
-The Mac holds public keys only. Only records are ever downloaded by CI.
+The Mac holds no decryption key. Only records are ever downloaded by CI.
 
-A record is not safe just because of its name: `acceptance.command` and `artifacts[].path` are free text. Before encryption, the job validates each record against `schemas/run_record.schema.json` and scans it for secrets and home paths. A failing record is not uploaded.
+`age` recipients do not authenticate the sender, so the Mac also signs each records batch with a signing key kept in its Keychain; the signature travels inside the archive and CI verifies it with the public key in Git. This protects against a stolen upload credential, not against a compromised Mac.
+
+A record is not safe just because of its name: `acceptance.command` and `artifacts[].path` are free text. Before encryption, the job validates each record against `schemas/run_record.schema.json` and scans it for secrets and home paths. A failing record goes only into the raw class, so it is backed up and never reaches CI.
 
 ### 3. Create-only storage
 - The Mac credential can create objects and cannot read, list, overwrite or delete them.
-- Every upload has a new unique name that carries no path, repository or project name, and is sent with a "do not overwrite" precondition. Appended sessions are uploaded as new segments, tracked in a local manifest.
+- Every upload has a new unique name that carries no path, repository or project name, and is sent with a "do not overwrite" precondition. Appended sessions are uploaded as new segments.
+- On OCI, multipart upload needs `OBJECT_OVERWRITE`, so large data is split into separate single-request objects instead.
+- OpenTofu sets the region, storage class and soft-delete or retention settings explicitly, separately for each bucket, with `prevent_destroy` on both.
 - This credential is a secret stored on the Mac (Keychain item read by the job). It is not one of the `age` keys. If stolen, it can add junk or forged records and consume quota, but cannot read or destroy history.
 - Records and raw data go to **separate buckets**, so that the CI grant does not depend on an object-name condition, which does not restrict listing.
 
 ### 4. CI reads records only
 - The workflow lives in `quilombo` and calls the `tempo` CLIs (`ADR-007` decision 1).
-- It runs only on `schedule` and `workflow_dispatch` from `main`, never on `pull_request`, with secrets in a GitHub environment restricted to `main`.
+- It runs only on `schedule` and `workflow_dispatch` from `main`, never on `pull_request`, with secrets in a GitHub environment restricted to `main`. The cloud identity is bound to that environment.
+- The job that holds the key uses only actions pinned by commit SHA, and only the decrypt step sees the key.
 - Its cloud identity has read access to the records bucket only.
-- Plaintext, including DuckDB temporary files, stays in `/dev/shm` of a disposable hosted runner and is never cached or uploaded as an artifact. This limits exposure; it does not guarantee that nothing touches the runner's disk.
-- Invalid records fail the run. Logs and artifacts carry only counts, hashes and aggregate metrics.
+- Plaintext, including `TMPDIR` and DuckDB temporary files, stays in `/dev/shm` of a disposable hosted runner and is never cached or uploaded as an artifact. This limits exposure; it does not guarantee that nothing touches the runner's disk.
+- A batch that fails signature or schema checks is quarantined: excluded from Gold and counted, and the run exits non-zero until the owner lists its hash in Git. One bad object cannot block the others.
+- Tool output is never echoed, because a validation or DuckDB error can quote a field. Logs and artifacts carry only counts, hashes, error classes and aggregate metrics.
+- Each run reads all batches again. Daily batching keeps this within the free request limits for years; incremental processing would need CI to store state, and waits until volume requires it.
 
 ## Architecture
 ```mermaid
@@ -55,7 +68,7 @@ flowchart LR
   subgraph Mac["Mac (data origin)"]
     stores["Agent stores and hook_events (read-only)"]
     rec["run_record/1 files"]
-    job["launchd job: validate, age encrypt"]
+    job["launchd job: validate, sign, age encrypt"]
     stores --> job
     rec --> job
   end
@@ -79,28 +92,32 @@ Each phase has its own spec, task and pull request. **Owner** marks what only th
 
 | Phase | Repo | Delivers | Owner |
 | --- | --- | --- | --- |
-| 1 | `quilombo` | OpenTofu for the two buckets; a create-only identity for the Mac; a CI identity that reads the records bucket only | Accept this ADR and choose the provider; approve the apply; merge |
+| 0 | `chapeleira` | Measure the size and daily growth of sessions, SQLite stores and records; run it on the Mac once | Run it; choose the provider from the result; merge |
+| 1 | `quilombo` | OpenTofu for the two buckets; a create-only identity for the Mac; a CI identity that reads the records bucket only | Accept this ADR; approve the apply; merge |
 | 2 | `chapeleira` | Local split into `raw/` and `run_record/` upload sets, with record validation and no network in hooks | Merge |
-| 3 | `chapeleira` | Upload job: `age` encryption, manifest and `launchd` schedule | Generate both `age` key pairs and keep the private keys; store the Mac credential; install the job once; merge |
+| 3 | `chapeleira` | Upload job: signing, `age` encryption, manifest, `launchd` schedule and alerts. **Done only after a real restore:** a raw batch downloaded and decrypted on a trusted machine, with matching checksums | Generate the `age` and signing keys and store the offline copy; store the Mac credential; install the job once; run the restore; merge |
 | 4 | `quilombo`, `tempo` | Medallion on a hosted Linux runner over `run_record/` | Add the CI key to the GitHub environment; merge |
 | 5 | `tempo` | Retire `mac-medallion.yml` and the `mac-light` use it has, after conservation counts match | Remove the runner label or registration; merge |
 
-The Mac remains the origin of the data and must run the upload job. Phases 4 and 5 remove its role as a CI runner for Medallion, not as a data source. `run_record/1` files exist only when `hkit run-record` is run; producing them automatically is a separate decision.
+The raw backup is complete at phase 3 and does not wait for the CI migration. The Mac remains the origin of the data and must run the upload job. Phases 4 and 5 remove its role as a CI runner for Medallion, not as a data source. `run_record/1` files exist only when `hkit run-record` is run; producing them automatically is a separate decision.
 
 ## Open decision: storage provider
 | | Google Cloud Storage | OCI Object Storage |
 | --- | --- | --- |
-| Free storage | 5 GB-months, only in three US regions; 5,000 write-class and 50,000 read-class operations a month | 20 GB on an Always Free only tenancy; 10 GB per tier on a paid one; 50,000 requests a month |
-| CI authentication | Keyless: GitHub OIDC with Workload Identity Federation, already used by `quilombo` for another purpose | Today `quilombo` uses static keys for OpenTofu state; a keyless option was not checked |
+| Free storage | 5 GB-months, only in three US regions; 5,000 write-class and 50,000 read-class operations a month | Tenancy-wide and shared with the OpenTofu state: 20 GB on an Always Free only tenancy, 10 GB Standard on a paid one; 50,000 requests a month |
+| Spending ceiling | None for Cloud Storage: budgets only alert, and spend cap budgets do not cover it | Not checked for a paid tenancy |
+| Soft delete | 7 days by default, billed while retained | Not checked |
+| CI authentication | GitHub OIDC with Workload Identity Federation and no stored secret, already used by `quilombo` for another purpose | GitHub OIDC token exchange exists, but needs a stored OAuth client secret |
 | Mac authentication | A stored service account key | A stored API or S3-compatible key |
 | Create-only | `roles/storage.objectCreator` | A policy allowing `OBJECT_CREATE` without `OBJECT_OVERWRITE` or `OBJECT_DELETE` |
 
-**Recommendation:** Google Cloud Storage, because CI then holds no long-lived cloud key, **if** the measured size and growth of the data fit the free allowance; otherwise OCI. Usage above a free allowance can be billed, and a budget alert does not stop spending.
+**Recommendation:** Google Cloud Storage, because CI then stores no cloud secret, **if** the measured size and growth of the data fit the free allowance; otherwise OCI. Usage above a free allowance can be billed. With no ceiling, the daily cap on the Mac is the main protection against a resend loop.
 
 ## Not verified
-- Size and growth of sessions and `hook_events` (not measured). It decides the provider.
+- Size and growth of sessions and `hook_events` (not measured; phase 0). It decides the provider.
+- Whether OCI reclaims storage in an idle account.
 - Hook coverage per agent: `chapeleira` has adapters for Claude Code, Codex, Antigravity, OpenCode and pi, but their behaviour was not tested. Updating `hkit` is a manual reinstall. The backup job does not depend on either for sessions.
-- The IAM grants above come from provider documentation and were not exercised.
+- The IAM grants and federation above come from provider documentation and were not exercised.
 
 ## Alternatives discarded
 - **Upload from a hook:** couples network latency and retries to the agent loop.
@@ -111,7 +128,7 @@ The Mac remains the origin of the data and must run the upload job. Phases 4 and
 
 ## Consequences
 - **Improves:** raw data survives the loss of the Mac; CI can process real records; CI cannot decrypt raw data.
-- **Degrades:** a key, two buckets and a scheduled job to maintain. Losing the raw private key makes the raw backup unreadable, so a restore drill on a trusted machine is part of the work. Gold computed in CI depends on the Mac having uploaded.
+- **Degrades:** three keys, two buckets and a scheduled job to maintain. Losing both copies of the raw private key makes the raw backup unreadable. Gold computed in CI depends on the Mac having uploaded.
 - **Runners:** `mac-medallion.yml` can be retired once the hosted path reports the same conservation counts. Other self-hosted Mac work, such as the `capoeira` GPU jobs, is unaffected.
 
 ## Rollback Plan
@@ -122,3 +139,8 @@ Before implementation: close or revert this record. After: disable the `launchd`
 - https://cloud.google.com/storage/pricing
 - https://docs.oracle.com/en-us/iaas/Content/Identity/Reference/objectstoragepolicyreference.htm
 - https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+- https://docs.cloud.google.com/storage/docs/soft-delete
+- https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps
+- https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/usingmultipartuploads.htm
+- https://www.ateam-oracle.com/github-actions-oci-a-guide-to-secure-oidc-token-exchange
+- https://words.filippo.io/age-authentication/
