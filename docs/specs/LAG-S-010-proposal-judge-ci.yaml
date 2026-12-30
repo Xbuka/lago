@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Judge architecture proposals in CI with agy on the Mac and the saci rubric
 why: A proposal should get an independent verdict without depending on a local session.
-delivery: implemented-unverified
+delivery: verified
 risk_class: high
 owner_only: false
 depends_on: []
