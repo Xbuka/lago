@@ -27,6 +27,7 @@ During `LAG-M-V0.1` Wave 4 validation, running `tempo-medallion`, `tempo-baselin
    - Raw local agent sessions (`claude`, `pi`, `opencode`, `agy`) and private corpora NEVER enter Git or GitHub Actions.
    - CI/GitOps operates exclusively on sanitized `run_record/1` receipts, Git/PR metrics, and redacted Gold/aggregate summaries.
    - Optional local runs may continue merging private Bronze sessions locally read-only without changing CI contracts.
+   - **Amended by `ADR-011` (2026-12-29):** an encrypted copy of raw data may be stored off the Mac. It still never enters Git or GitHub Actions.
 3. **Continuous `saci` Calibration Tuning Moves to `paje` (`v0.2`):**
    - After establishing an orthogonal `params.criteria` baseline and fail-closed `0.60` `pass_threshold` on `jev-1.13-free` (`judge_under_classification == 0`), further iterative tuning of `criteria`, thresholds, and holdout gold splits moves to `paje` paired autoresearch (A/A noise calibration + `min_gain` + 8 confirmation gates) at `$0` marginal cost.
 
