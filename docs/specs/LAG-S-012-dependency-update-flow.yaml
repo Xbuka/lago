@@ -1,0 +1,75 @@
+schema_version: spec/1
+id: LAG-S-012
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Open dependency updates automatically and hold them to the same proofs as any change
+why: Dependencies age unnoticed, and today an update branch would pass the artifact check with nothing published.
+delivery: draft
+risk_class: high
+owner_only: false
+depends_on: []
+in_scope:
+  - Make tests required checks in the repos where they are not
+  - An automatic reviewer that posts the rubric review for the HEAD SHA
+  - Require Contract, Proof, Review and Decisions on every pull request and add pr-artifacts to the required checks
+  - A pre-release of hkit (renamed pixies by ADR-015) that the Proof step runs, pinned by version and checksum
+  - A shared Renovate preset in quilombo whose pull request text feeds Contract and Decisions
+  - Major updates wait for the owner
+  - The versioning rule of ADR-016
+out_of_scope:
+  - Installing the Renovate app, applying rulesets and changing repository settings, which belong to the owner
+  - The rename of hkit to pixies itself, which follows ADR-015
+  - Any exception in the artifact check for a bot
+  - Feature flags and x.x.1 release branches
+anchors:
+  - repo: quilombo
+    path: scripts/pr_artifacts_check.ts
+    symbol: evaluate
+    kind: function
+  - repo: quilombo
+    path: scripts/pr_artifacts_auto.ts
+    symbol: milestoneFor
+    kind: function
+  - repo: quilombo
+    path: infra/github/variables.tf
+    symbol: repos
+    kind: config_key
+verify_layers:
+  - unit
+  - ci
+  - security
+  - acceptance
+acs:
+  - id: AC-1
+    layer: ci
+    statement: A pull request with a failing test cannot merge in any repo that has code
+    oracle: required checks listed by the ruleset of each repo
+    recipe: tofu plan and a read of the applied rulesets
+    threshold: "0 code repos without a required test check"
+  - id: AC-2
+    layer: unit
+    statement: A pull request from any branch is not successful while one of the four artifacts is missing for its HEAD SHA
+    oracle: offline tests of the artifact check, including a renovate branch with nothing published
+    recipe: bun test scripts/pr_artifacts_check.test.ts
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: The reviewer treats the diff and the pull request text as data, never approves or merges, and posts nothing when it cannot judge
+    oracle: offline tests with hostile fixtures
+    recipe: reviewer test suite in escarlate
+    threshold: "0 accepted injected instructions"
+  - id: AC-4
+    layer: acceptance
+    statement: One real Renovate pull request gets the four artifacts with no manual step
+    oracle: artifacts listed on that pull request and a green pr-artifacts status
+    recipe: enable the app on one repo and inspect its first update pull request
+    threshold: "0 manual publications"
+tasks:
+  - LAG-T-012-01
+  - LAG-T-012-02
+  - LAG-T-012-03
+  - LAG-T-012-04
+  - LAG-T-012-05
+  - LAG-T-012-06
+updated: "2026-12-30"

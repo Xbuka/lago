@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-012-06
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Shared Renovate preset
+objective: Add the preset with pull request notes for Contract and a Decisions section, needs-owner on major updates and pinned action digests. Set the merge rule from the answers to the open questions of ADR-016.
+executor_hint: claude
+acs:
+  - AC-4
+anchors:
+  - path: renovate/default.json
+    symbol: prBodyNotes
+    kind: file_new
+touch:
+  - renovate/default.json
+tests_frozen: []
+verify_commands:
+  - mise run test
+done_when: The first Renovate pull request on one repo gets the four artifacts and a green check.
+max_diff_lines: 150
+updated: "2026-12-30"

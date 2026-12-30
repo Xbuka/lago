@@ -1,0 +1,23 @@
+schema_version: task/1
+id: LAG-T-012-02
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: escarlate
+title: Automatic reviewer that posts the rubric review for the HEAD SHA
+objective: Review each pull request with the rubric in lago REVIEW.md and post the result under an identity the artifact check trusts. The place it runs and the model are chosen and recorded in this task.
+executor_hint: claude
+acs:
+  - AC-3
+anchors:
+  - path: projects/grio/lib/grio/pipeline/reviewer.ex
+    symbol: Grio.Pipeline.Reviewer
+    kind: file_new
+touch:
+  - projects/grio/lib/grio/pipeline/reviewer.ex
+  - projects/grio/test/grio/pipeline/reviewer_test.exs
+tests_frozen: []
+verify_commands:
+  - mise run check-all
+done_when: A test pull request receives a review comment for its HEAD SHA that the artifact check accepts.
+max_diff_lines: 700
+updated: "2026-12-30"

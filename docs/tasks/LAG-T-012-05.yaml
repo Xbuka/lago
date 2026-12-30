@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-012-05
+spec: LAG-S-012
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Run the released hkit binary in the Proof of update pull requests
+objective: Download the pinned pre-release, verify its checksum and run its verify command in a reusable step. Record any repo where it cannot run and why, and do not count that as a pass.
+executor_hint: claude
+acs:
+  - AC-4
+anchors:
+  - path: .github/workflows/reusable-verify.yml
+    symbol: verify
+    kind: file_new
+touch:
+  - .github/workflows/reusable-verify.yml
+tests_frozen: []
+verify_commands:
+  - mise run lint-workflows
+done_when: A repo calling the step shows its result as a check run, and a wrong checksum fails it.
+max_diff_lines: 200
+updated: "2026-12-30"
