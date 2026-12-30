@@ -2,34 +2,49 @@
 
 Checked on 2026-12-30. Used by `ADR-019`.
 
-## What the public project does
-[`karpathy/autoresearch`](https://github.com/karpathy/autoresearch) (read from a stored copy
-dated 2026-12-11): the human edits `program.md`, the agent edits one file (`train.py`), each
-experiment has a fixed five minute budget, and the change is kept or discarded on one metric.
-The README does not say how run-to-run noise is handled.
+## The loop already works
+It ran unattended on the Mac runner from the archived `llm-homelab`: a proposer changed one
+Metal kernel file, the gates ran, the change was measured against the current best and kept
+or reverted. Verdicts below were read from each run's summary annotation on GitHub.
 
-## What we already ran
-In the archived `llm-homelab`, on Metal kernels, with a local proposer:
+| Run | Candidates | Target | Result |
+| --- | --- | --- | --- |
+| [52013516400](https://github.com/EduardoShibukawa/llm-homelab/actions/runs/52013516400) | fixed patches | `k_elem.metal` | `KEEP`, `REVERT`, `REVERT`, `SCOPE`; the kept one is a known gain applied again (median +13%) |
+| [52016134844](https://github.com/EduardoShibukawa/llm-homelab/actions/runs/52016134844) | same patches | `k_elem.metal` | same four verdicts (median +17%) |
+| [52028116513](https://github.com/EduardoShibukawa/llm-homelab/actions/runs/52028116513) | local model | `k_elem.metal` | 12 rows, none kept |
+| [52042259906](https://github.com/EduardoShibukawa/llm-homelab/actions/runs/52042259906) | local model | `wide_qmv.metal` | 12 rows, one kept (+1.6%) |
+| [52047375761](https://github.com/EduardoShibukawa/llm-homelab/actions/runs/52047375761) | local model | `verify_moe.metal` | 12 rows: 10 `REVERT`, 1 `CRASH`, 1 `NOPROPOSAL`, none kept |
 
-- [First campaign](https://github.com/EduardoShibukawa/llm-homelab/blob/main/docs/benchmarks/2026-12-26-autoresearch-s03-report.md):
-  12 rows, no change kept. Most of the time went to the parity gates, and the chosen file had
-  little effect on the end-to-end metric.
-- [Second campaign](https://github.com/EduardoShibukawa/llm-homelab/blob/main/docs/benchmarks/2026-12-27-autoresearch-s04-report.md):
-  one change kept on a micro benchmark and then not promoted, because the end-to-end run did
-  not confirm it. 7 of 12 rows were lost because the proposal's one-line hypothesis was longer
-  than the parser allowed.
+The one kept model change was confirmed on the micro benchmark and then not promoted,
+because the end-to-end run did not confirm it
+([report](https://github.com/EduardoShibukawa/llm-homelab/blob/main/docs/benchmarks/2026-12-27-autoresearch-s04-report.md)).
+So the machinery is proven, and no gain from the local model has been promoted yet. The last
+run has no report, and its artifacts expire after the workflow's 14 day retention.
 
-Lessons carried into the spec: run cheap checks first, confirm a kept change before anyone
-promotes it, truncate a long hypothesis instead of rejecting the proposal, and do not sample
-the proposer greedily (it repeated the same rejected idea).
+## Lessons from those runs
+- Run a cheap smoke gate and micro benchmark first, the full gates only for winners
+  ([second campaign](https://github.com/EduardoShibukawa/llm-homelab/blob/main/docs/benchmarks/2026-12-27-autoresearch-s04-report.md)).
+- Pick a file that the end-to-end metric depends on
+  ([first campaign](https://github.com/EduardoShibukawa/llm-homelab/blob/main/docs/benchmarks/2026-12-26-autoresearch-s03-report.md)).
+- Confirm a kept change end to end before anyone promotes it.
+- Truncate a long hypothesis instead of rejecting the proposal: 7 of 12 rows were lost that way.
+- Do not sample the proposer greedily: it repeated the same rejected idea.
 
-## What exists today
-| Piece | Where | State |
+## Its parts and where they stand
+| Part | In the working setup | In `Xbuka` today |
 | --- | --- | --- |
-| A/A calibration, paired runner, keep or discard rule, `bench_ab/1`, proposer proxy | `paje` | code and offline tests; the paired runner has no command of its own |
-| Rubric optimizer over a fixed list of candidates | `paje` `saci-ar` | code and offline tests; no model proposes candidates |
-| Supervisor: contract, scope check, time budget, ledger, model proposer, macOS sandbox | `chapeleira` before [`8e0228f`](https://github.com/Xbuka/chapeleira/commit/8e0228fcdeab53b3ceb1ef81015de3d01001922e) | removed by `ADR-015`, which names `paje` as its owner; not ported yet |
+| Supervisor: contract, scope check, budgets, ledger, model proposer, macOS sandbox | `hkit autoresearch`, Rust | removed from `chapeleira` by [`8e0228f`](https://github.com/Xbuka/chapeleira/commit/8e0228fcdeab53b3ceb1ef81015de3d01001922e) |
+| Gates, statistics, validators, proposer proxy | `bench/autoresearch/ar.ts`, Bun | ported to `paje` |
+| Bench commands, funnel orchestration, model server start and stop | `ar.ts` | not ported |
+| Decode benchmark and GPU clock reader | `run_decode.py`, `gpufreq.py`, Python | not ported; `paje` has a simpler HTTP decode arm |
+| Contracts and replay patches | `bench/autoresearch/` | not ported; paths differ in `capoeira` |
+| Kernels, parity gates, GPU timestamp probe | `engine/` | in `capoeira` |
+| Workflow on the Mac runner | `autoresearch.yml` | none |
 
-The gold set that the rubric optimizer reads has 24 cases
-([`tempo`](https://github.com/Xbuka/tempo/blob/main/evals/saci/gold.jsonl)), so a holdout
-split is about 12 cases.
+Not checked: whether a Mac runner is registered for `Xbuka`, and which `hkit` build is
+installed on the Mac.
+
+## The public project it started from
+[`karpathy/autoresearch`](https://github.com/karpathy/autoresearch) (read from a stored copy
+dated 2026-12-11): the human edits `program.md`, the agent edits one file, each experiment has
+a fixed time budget and the change is kept or discarded on one metric.

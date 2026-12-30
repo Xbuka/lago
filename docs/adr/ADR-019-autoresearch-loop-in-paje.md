@@ -1,82 +1,76 @@
 ---
 type: ADR
 id: LAG-ADR-019
-title: "ADR-019: The Autoresearch Loop Is One paje Command That Proposes, Measures and Decides"
-description: "Port the removed supervisor to paje as one command; the owner still chooses the first real target, the proposer and the milestone."
+title: "ADR-019: Move the Proven Autoresearch Loop to paje"
+description: "The loop that ran in llm-homelab is the base; this decides where its parts live and how it is adapted to capoeira."
 repo: lago
 status: proposed
 date: 2026-12-30
-tags: [adr, autoresearch, paje, loop, sandbox]
+tags: [adr, autoresearch, paje, capoeira, loop]
 related:
   - docs/intent.md
   - docs/research/autoresearch-loop.md
   - docs/adr/ADR-015-hkit-scope-and-no-platform-cli.md
 ---
 
-# ADR-019: The Autoresearch Loop Is One `paje` Command
+# ADR-019: Move the Proven Autoresearch Loop to `paje`
 
 ## Status
 **Proposed (2026-12-30).** Questions below are open. Nothing is built.
 
 ## Context
-`intent.md` puts learning and autoresearch at the end of the ADLC, and `ADR-015` gives
-autoresearch and its model proposer to `paje`. `paje` can measure (A/A calibration, paired
-runs, a keep or discard rule) but nothing proposes a change, applies it, runs it and keeps or
-reverts it. The supervisor that did this was removed from `chapeleira` and not ported.
-Details and earlier runs: `docs/research/autoresearch-loop.md`.
+The autoresearch loop works: it ran unattended on the Mac from `llm-homelab`, which is now a
+read-only archive. Its parts are split today. `capoeira` has the kernels and gates, `paje`
+has part of the bench code, and the supervisor was removed from `chapeleira` following
+`ADR-015`, which names `paje` as the owner of autoresearch. Nothing in `Xbuka` can run it.
+Runs, lessons and the state of each part: `docs/research/autoresearch-loop.md`.
 
 ## Decision (proposed)
-Port the removed supervisor to Bun/TS as a command in `paje` (`PAJ-S-005`). It reads a
-frozen contract, lets a proposer change one file, checks scope, runs the gates, measures the
-candidate against the current best in pairs, keeps or reverts, and writes a ledger.
+The working loop is the base; it is adapted, not redesigned.
 
-Already settled by existing contracts, so not asked:
+1. **Loop in `paje`.** Port the supervisor to Bun/TS as a command, with its fixtures as the
+   parity test, and finish porting the bench and model server code (`PAJ-S-005`).
+2. **Target outside the loop.** Gate list, lock, paths and metric move into a contract file
+   per target. The `capoeira` contracts and replay patches live in `paje`, so the engine
+   carries no harness logic (`PAJ-S-006`).
+3. **Same proof as before.** The port counts only when the replay patches give `KEEP`,
+   `REVERT`, `REVERT`, `SCOPE` on two runs against `capoeira`. Then the local model runs.
+4. **Improve where the runs showed a need:** cheap checks first, hotspot targets, an
+   end-to-end confirmation before a kept change is promoted, and no Python.
 
-- The command runs without GitHub; a workflow may only call it (`intent.md` §1).
-- A model proposer runs only inside an OS sandbox, and one GPU job runs at a time (`paje`
-  intent and vision).
-- A failed restore stops the run (`paje` intent).
-- The loop holds no token and never pushes. `autoresearch/*` pull requests are merged by the
-  owner (`paje` intent).
+Kept from the working setup: local model as proposer, mandatory macOS sandbox, one GPU job
+at a time, no token in the loop, and `autoresearch/*` pull requests merged by the owner.
 
 ## Options considered
 | Option | Gain | Cost |
 | --- | --- | --- |
-| **A. Port the supervisor to `paje` (recommended)** | tested behaviour is kept, one owner as `ADR-015` says | a rewrite from Rust to TypeScript |
-| B. Restore it in `chapeleira` and call it from `paje` | no rewrite | reverses `ADR-015` and puts a model loop back in the deterministic floor |
-| C. A small new script like the public project | least code | loses the scope check, paired decision and sandbox already learned |
+| **A. Loop in `paje` (recommended)** | follows `ADR-015` and the `paje` intent; one stack; other targets can reuse it | the supervisor is rewritten from Rust to TypeScript before it runs again |
+| B. Copy everything into `capoeira` and restore the Rust supervisor | closest to what ran, fastest to run again | puts orchestration in the engine repo, against its intent and `ADR-015` |
+| C. Keep the supervisor in Rust in `chapeleira`, the rest in `paje` | no rewrite of tested code | reverses `ADR-015` and puts a model loop back in the deterministic floor |
+
+Running it from the archive as it is was not considered: the archive is read-only and the
+engine now changes in `capoeira`.
 
 ## Consequences
-- **Improves:** a change to a kernel, prompt or rule can be tried and measured without the
-  owner watching.
-- **Degrades:** `paje` runs model-written code, and unattended runs use GPU time or quota.
-- **Rollback:** remove the command; nothing else calls it.
-- **Exit:** one real run produces a ledger of at least 10 rows, and no kept change fails its
-  confirmation run.
+- **Improves:** the engine gets its experiment loop back, in one maintained place.
+- **Degrades:** a rewrite can change behaviour; `paje` runs model-written code.
+- **Rollback:** remove the command; the archive and its history stay as they are.
+- **Exit:** the replay gives the same verdicts twice, then one model run writes a ledger of
+  at least 10 rows and no kept change is promoted without its confirmation.
 
 ## Questions (round 1)
 
-### Q1. What is the first real target?
+### Q1. Where does the loop live?
 Status: open
 
-- A: a Metal kernel file in `capoeira`.
-- B: the judge criteria and threshold of `saci`.
-- C: agent instruction files, scored by the config evals.
+- A: in `paje`, with the supervisor ported to TypeScript.
+- B: in `capoeira`, copied as it ran, with the Rust supervisor restored.
+- C: supervisor in Rust in `chapeleira`, the rest in `paje`.
 
-Recommendation: **A**, because it is what the loop was built for and already ran on. The gold
-set for B is too small to stay honest over many rounds, and C is easy to game. A needs the
-decode benchmark ported from Python and runs on the Mac, and earlier runs found little gain.
+Recommendation: **A**, because it keeps the decision already made in `ADR-015` and the old
+fixtures can prove the port behaves the same.
 
-### Q2. Which model proposes the changes?
-Status: open
-
-- A: only the local model served by `capoeira`.
-- B: a frontier model through a subscription may also propose.
-
-Recommendation: **A**, because a run costs no money and no quota. The proposer sits behind a
-port, so another model can be added later.
-
-### Q3. Which milestone?
+### Q2. Which milestone?
 Status: open
 
 - A: `v1.0`.
