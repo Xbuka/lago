@@ -72,8 +72,9 @@ The graph is read by the end-to-end job; this decision only fixes the rule.
 
 1. Map the changed paths to nodes, follow each edge by its impact rule (the table in
    section 1) until no new node appears, and run the tests of the flows reached.
-2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
-   head (with `main` of the other repos), so a pull request can add an edge but cannot remove one to skip its own test.
+2. Use the **union** of the graph on `lago` `main` and those generated from the pull request's
+   base and head (with `main` of the other repos), so a pull request can add an edge but cannot
+   remove one to skip its own test, even one that has not reached `lago` yet.
 3. A new or modified end-to-end test always runs, whether or not its flow was reached.
 4. Any other changed path runs **every** flow (fail closed) when it maps to no node, only to
    nodes from which no flow is reached, or to a flow that has no test yet, which is also
@@ -107,7 +108,7 @@ diagram already gets wrong. C is rejected for now; `grio` can later read the sam
 - **Degrades:** one more generated file to keep fresh, and a wrong or missing edge can skip a
   test. Rules 2 to 4 above limit that; they do not remove it.
 - **Also changes:** graph-only pull requests merge by themselves (question 3), so `REVIEW.md`
-  and the `v0.4` milestone must record that exception before the workflow turns auto-merge on.
+  and the `v0.4` milestone must record that exception before the workflow starts merging its own pull requests.
 - **Rollback:** turn the workflow off and run every end-to-end test.
 
 ## Owner actions

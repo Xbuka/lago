@@ -62,8 +62,8 @@ acs:
     threshold: "100% of fixture edges, 0 extra"
   - id: AC-3
     layer: unit
-    statement: Flow selection follows the impact rule of each edge kind, always runs a new or modified test, reports by name a reached flow with no test, runs every flow for any other path that maps to no node or reaches no flow, for a reached flow with no test and for a missing anchor on the pull request head, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes
-    oracle: bun test on fixtures for each edge kind, a new test, a modified test, a removed edge, an unmapped path, a path reaching no flow, a reached flow with no test and its reported name, a missing anchor on the pull request head and a path inside a repo node
+    statement: Flow selection follows the impact rule of each edge kind, always runs a new or modified test, reports by name a reached flow with no test, runs every flow for any other path that maps to no node or reaches no flow, for a reached flow with no test and for a missing anchor on the pull request head, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes or whose edge is so far only in the base of the pull request
+    oracle: bun test on fixtures for each edge kind, a new test, a modified test, a removed edge, an edge only in the base, an unmapped path, a path reaching no flow, a reached flow with no test and its reported name, a missing anchor on the pull request head and a path inside a repo node
     recipe: bun test
     threshold: "0 failures"
   - id: AC-4
@@ -86,8 +86,8 @@ acs:
     threshold: "0 failures"
   - id: AC-7
     layer: security
-    statement: The workflow never turns on GitHub auto-merge; it merges only a pull request opened by its App, at the head commit it checked, with every gate green and all changed files under docs/graph/generated
-    oracle: A test of the workflow guard refuses another author, a red gate, a head that moved and a changed file outside that folder
+    statement: The workflow never turns on GitHub auto-merge. It merges only a pull request opened by its App, without the needs-owner label, at the head commit it checked, when every check and status the main ruleset requires is present on that commit, comes from its expected source and has succeeded, and the complete list of changed files, including the old path of a rename, is under docs/graph/generated. Anything it cannot read refuses the merge
+    oracle: A test of the workflow guard refuses another author, the needs-owner label, a failed, pending, skipped, neutral, cancelled or missing required check, a commit with no check at all, a required check from another source, a required list that cannot be read, a head that moved, a changed file outside that folder, a rename from outside it and an incomplete file list
     recipe: mise run test
     threshold: "0 other pull requests merged"
 tasks:
