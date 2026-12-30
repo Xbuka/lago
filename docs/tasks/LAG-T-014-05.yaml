@@ -1,0 +1,23 @@
+schema_version: task/1
+id: LAG-T-014-05
+spec: LAG-S-014
+milestone: LAG-M-V0.4
+repo: tempo
+title: Report open questions in the proposal verdict
+objective: Count the unanswered numbered questions of each proposal and show the number in the verdict without changing pass or fail.
+executor_hint: claude
+acs:
+  - AC-4
+anchors:
+  - path: src/tempo_data/saci/proposal.py
+    symbol: render
+    kind: function
+touch:
+  - src/tempo_data/saci/proposal.py
+  - tests/test_saci_proposal.py
+tests_frozen: []
+verify_commands:
+  - uv run pytest -q tests/test_saci_proposal.py
+done_when: The verdict shows the open count.
+max_diff_lines: 150
+updated: "2026-12-30"

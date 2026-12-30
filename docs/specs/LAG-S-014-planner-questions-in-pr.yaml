@@ -1,0 +1,84 @@
+schema_version: spec/1
+id: LAG-S-014
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Let the planner research, propose options and ask the owner in the pull request
+why: Gaps in a spec show up late as rework or chat questions, and answers given in chat are lost.
+delivery: draft
+risk_class: high
+owner_only: false
+depends_on: []
+in_scope:
+  - A written planning method with what to read first, when to research, how to propose options and how to ask
+  - Cited research notes and reusable practices, so the same topic is not researched twice
+  - Two or three options with a recommendation for architectural proposals, recorded in an ADR with why the others were rejected
+  - At most 5 questions per round, each numbered with a recommendation, shown in a Questions PR artifact
+  - Reading answers only from the owner's own pull request comments and asking again when unclear
+  - A comment-triggered workflow that runs from the default branch and never executes the pull request
+  - The proposal judge reporting the number of open questions, advisory at first
+out_of_scope:
+  - Questions about facts the planner can find
+  - Research or questions for small changes
+  - Running the planner inside the grio autonomous cycle
+  - Installing apps, storing secrets and changing repository settings, which belong to the owner
+  - Blocking merges on open questions through a required check
+anchors:
+  - path: docs/standards/PLANNING.md
+    symbol: PLANNING
+    kind: file_new
+  - repo: quilombo
+    path: scripts/planner_answers.ts
+    symbol: parseAnswers
+    kind: file_new
+  - repo: quilombo
+    path: scripts/pr_artifacts.ts
+    symbol: NAMES
+    kind: config_key
+  - repo: tempo
+    path: src/tempo_data/saci/proposal.py
+    symbol: render
+    kind: function
+verify_layers:
+  - unit
+  - contract
+  - security
+  - acceptance
+acs:
+  - id: AC-1
+    layer: contract
+    statement: The method requires a cited source for each research claim, reuses an existing practice instead of searching again, and requires two or three options with reasons for the rejected ones
+    oracle: review of the method and of the first proposal written with it
+    recipe: read docs/standards/PLANNING.md against one real proposal
+    threshold: "0 missing items"
+  - id: AC-2
+    layer: unit
+    statement: Only comments from the owner's account not posted through an app are read, numbers are never reused, a sixth question in a round is refused and an unclear answer is asked again
+    oracle: offline tests of the answer parser
+    recipe: bun test scripts/planner_answers.test.ts
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: Hostile text in a comment, pull request or web page is handled as data, fork pull requests are ignored and the job that runs the model has no write token
+    oracle: offline tests with hostile fixtures and review of the workflow
+    recipe: bun test scripts/planner_answers.test.ts and actionlint on the workflow
+    threshold: "0 accepted injected instructions"
+  - id: AC-4
+    layer: unit
+    statement: The judge verdict reports the number of open questions and its pass or fail does not change because of it
+    oracle: tests of the proposal judge
+    recipe: uv run pytest -q tests/test_saci_proposal.py
+    threshold: "100% pass"
+  - id: AC-5
+    layer: acceptance
+    statement: One real proposal goes from a comment written on a phone to a recorded decision with no chat message, and the planner's commit starts the checks
+    oracle: the pull request timeline
+    recipe: run one real intent end to end
+    threshold: "0 chat messages needed"
+tasks:
+  - LAG-T-014-01
+  - LAG-T-014-02
+  - LAG-T-014-03
+  - LAG-T-014-04
+  - LAG-T-014-05
+updated: "2026-12-30"

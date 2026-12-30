@@ -22,6 +22,7 @@ in_scope:
   - Instrument Intent Metrics 3 & 4 (owner_interventions and cost.quota_units) across run_record/1, hkit, and tempo Medallion Gold
   - Guided bootstrap CLI/skill for new code and infra stacks with NFR trade-offs and Legacy SoT modes
   - Automatic dependency updates held to the same proofs as any change (LAG-S-012, ADR-016)
+  - Planner that researches, proposes options and asks the owner in the pull request (LAG-S-014, ADR-018)
   - First real service deploy via quilombo reusable CI/CD with smoke test, OTel export, and rollback rehearsal (deploy_smoke_receipt/1)
 out_of_scope:
   - Unverified vendor lock-in outside Ports & Adapters
@@ -50,10 +51,12 @@ specs:
   - LAG-S-010
   - LAG-S-011
   - LAG-S-012
+  - LAG-S-014
 status: active
 related:
   - policies/bands.yaml
   - docs/adr/ADR-009-v03-snapshot-and-v04-intelligence-deploy-backlog.md
   - docs/adr/ADR-010-ec2-live-target-cloud-run.md
   - docs/adr/ADR-016-automatic-dependency-updates.md
+  - docs/adr/ADR-018-planner-research-and-questions.md
 updated: "2026-12-30"

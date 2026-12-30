@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-014-03
+spec: LAG-S-014
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Add the reusable planner workflow
+objective: Run the planner from the default branch on an issue_comment from the owner, read the pull request as text, keep the model job without a write token and apply its output in a second job with an app token.
+executor_hint: claude
+acs:
+  - AC-3
+anchors:
+  - path: .github/workflows/reusable-planner.yml
+    symbol: reusable-planner
+    kind: file_new
+touch:
+  - .github/workflows/reusable-planner.yml
+tests_frozen: []
+verify_commands:
+  - mise run lint-workflows
+done_when: The workflow lints and a disabled-by-default switch keeps it inert until the owner sets the credential.
+max_diff_lines: 300
+updated: "2026-12-30"
