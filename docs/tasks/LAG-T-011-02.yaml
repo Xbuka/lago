@@ -1,0 +1,27 @@
+schema_version: task/1
+id: LAG-T-011-02
+spec: LAG-S-011
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Collect change metrics from merged pull requests of every repo
+objective: Add the collector and its scheduled workflow, and open the weekly report pull request in lago.
+executor_hint: claude
+acs:
+  - AC-2
+  - AC-3
+  - AC-4
+anchors:
+  - path: scripts/collect_change_metrics.ts
+    symbol: collectChangeMetrics
+    kind: file_new
+touch:
+  - scripts/collect_change_metrics.ts
+  - scripts/collect_change_metrics.test.ts
+  - .github/workflows/change-metrics.yml
+tests_frozen: []
+verify_commands:
+  - bun test scripts/collect_change_metrics.test.ts
+  - actionlint .github/workflows/change-metrics.yml
+done_when: A scheduled run opens a report pull request in lago that covers every repo.
+max_diff_lines: 500
+updated: "2026-12-30"
