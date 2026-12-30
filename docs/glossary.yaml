@@ -92,7 +92,7 @@ terms:
     definition: Cost-ordered intelligence hierarchy from deterministic checks to local SLMs/Laya to calibrated Judge to frontier LLM last.
     owner_repo: tempo
   - term: Option A PR Artifacts
-    definition: GitHub PR Artifacts contract consisting of PR-level Contract (deterministic Intent+Spec+Task+ACs), mandatory HEAD-pinned Proof, Review, Decisions, and optional Bench A-B.
+    definition: GitHub PR Artifacts contract consisting of PR-level Contract (deterministic Intent+Spec+Task+ACs), mandatory HEAD-pinned Proof, Review, Decisions, optional Bench A-B, and PR-level Questions while a proposal asks the owner.
     owner_repo: quilombo
     aliases_forbidden:
       - giant PR description

@@ -9,8 +9,9 @@
 3. `docs/vision/VISION.md` — 7-repo architecture, CQRS, Playbook adaptations
 4. `docs/vision/LORE.md` — naming & app boundaries (`hugo` has NO self-learning)
 5. `docs/standards/APP_PRACTICES.md` — per-repo & per-app engineering practices (`LAG-STD-001`)
-6. `docs/adr/` — resolved decisions & `beta` backlog (`ADR-004` first)
-7. `docs/milestones/<active>.yaml` — global roadmap (`alpha` → `v1.0`); load `docs/glossary.yaml` only for matched terms
+6. `docs/standards/PLANNING.md` — before writing an ADR or spec (`LAG-STD-002`)
+7. `docs/adr/` — resolved decisions & `beta` backlog (`ADR-004` first)
+8. `docs/milestones/<active>.yaml` — global roadmap (`alpha` → `v1.0`); load `docs/glossary.yaml` only for matched terms
 
 ## Commands
 - After cloning, run `mise install` before the first commit: it installs the secret-scan Git hook.
