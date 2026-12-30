@@ -32,7 +32,7 @@ Every repository and app MUST follow these invariants:
 6. **Zero-Ollama Local Inference Boundary:**
    - Local `$0` inference uses strictly Boiuna's own engine (`llm-homelab` today, migrating into `capoeira` in `v0.2`). Ollama is prohibited in code, scripts, tests, and docs.
 7. **HITL Review Surfaces Strictly in PR Artifacts:**
-   - Human-in-the-loop tables, checklists, gold-set walkthroughs, and benchmark comparisons live strictly in the GitHub **PR Artifacts tab** (`Review`, `Proof`, `Decisions`, `Bench A-B`), never dumped into PR descriptions.
+   - Human-in-the-loop tables, checklists, gold-set walkthroughs, and benchmark comparisons live strictly in the GitHub **PR Artifacts tab** (`Review`, `Proof`, `Decisions`, `Questions`, `Bench A-B`), never dumped into PR descriptions.
    - Keep PR descriptions concise cover sheets so routine PRs stay auto-merge-ready.
 8. **AST Anchors Only & Clean CI:**
    - Plane 1 YAML (`Milestones`, `Specs`, `Tasks`) uses AST symbols only — zero line numbers.
