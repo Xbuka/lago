@@ -12,14 +12,14 @@ depends_on: []
 in_scope:
   - A dependency_graph/1 schema for the generated nodes and edges, with their source, AST anchors and the commit of each repo read
   - A graph_flows/1 schema for the hand-written calls, flows and tests
-  - One fixed impact direction per edge kind, used by flow selection
+  - One fixed impact rule per edge kind, used by flow selection
   - A deterministic generator that extracts edges from workflow pins and checkout refs, path dependencies, shared schema copies, contracts and OpenTofu files
   - Declared edges only for run-time calls, flows and the test that proves each flow, with a failing check when an anchor is gone
   - A generated machine file and Mermaid view under docs/graph/generated with the commit of each repo read
   - A scheduled and manual lago workflow that pulls the repos and opens a pull request when the graph changes
   - A command that lists the flows and tests affected by changed paths, running every flow when a path is unmapped
   - Recording in REVIEW.md the auto-merge exception for graph-only pull requests that the owner accepted in ADR-020
-  - Turning auto-merge on only for the pull request of the workflow that changes nothing outside docs/graph/generated, with every gate green
+  - Merging, by its exact head commit and with every gate green, only the pull request of the workflow that changes nothing outside docs/graph/generated
 out_of_scope:
   - The end-to-end job itself and its test environments
   - A software catalog product, a graph database or a running service
@@ -50,19 +50,19 @@ verify_layers:
 acs:
   - id: AC-1
     layer: contract
-    statement: The flows file validates against graph_flows/1 and the generated graph against dependency_graph/1
+    statement: The flows file validates against graph_flows/1 and both schemas reject invalid input
     oracle: The schema checks exit non-zero on the negative fixtures and zero on the positive ones
     recipe: mise run test
     threshold: "0 failures"
   - id: AC-2
     layer: unit
-    statement: The extractor finds the known edges of a fixture organization, including a workflow pin, a path dependency, a schema copy, a contract dependency and an OpenTofu reference, and two runs give the same bytes
+    statement: The extractor finds the known edges of a fixture organization, including a workflow pin, a path dependency, a schema copy, a contract dependency and an OpenTofu reference, its output validates against dependency_graph/1 and two runs give the same bytes
     oracle: bun test compares the output with the expected graph
     recipe: bun test
     threshold: "100% of fixture edges, 0 extra"
   - id: AC-3
     layer: unit
-    statement: Flow selection follows each edge kind in its impact direction, always runs a new or modified test, reports by name a reached flow with no test, runs every flow for any other path that maps to no node or reaches no flow, for a reached flow with no test and for a missing anchor on the pull request head, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes
+    statement: Flow selection follows the impact rule of each edge kind, always runs a new or modified test, reports by name a reached flow with no test, runs every flow for any other path that maps to no node or reaches no flow, for a reached flow with no test and for a missing anchor on the pull request head, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes
     oracle: bun test on fixtures for each edge kind, a new test, a modified test, a removed edge, an unmapped path, a path reaching no flow, a reached flow with no test and its reported name, a missing anchor on the pull request head and a path inside a repo node
     recipe: bun test
     threshold: "0 failures"
@@ -74,8 +74,8 @@ acs:
     threshold: "0 leaks and 0 forbidden values"
   - id: AC-5
     layer: security
-    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential; the workflow token has read-only permissions, third-party actions are pinned by commit, the App token exists only in the step that opens the pull request, which changes only files under docs/graph/generated
-    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout, a checkout that persists credentials, a write permission, an unpinned action, an App token in another step or a commit path outside docs/graph/generated
+    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential; the workflow token has read-only permissions, third-party actions are pinned by commit, the App token is minted and used only to open and merge the pull request, never in a step that reads a pulled checkout, and the workflow commits only files under docs/graph/generated
+    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout, a checkout that persists credentials, a write permission, an unpinned action, an App token in a step that reads a pulled checkout or a commit path outside docs/graph/generated
     recipe: mise run test
     threshold: "0 failures"
   - id: AC-6
@@ -86,10 +86,10 @@ acs:
     threshold: "0 failures"
   - id: AC-7
     layer: security
-    statement: Auto-merge is turned on only for a pull request opened by the workflow's App whose changed files are all under docs/graph/generated; any other pull request still waits for the owner
-    oracle: A test of the workflow guard refuses another author and a changed file outside that folder
+    statement: The workflow never turns on GitHub auto-merge; it merges only a pull request opened by its App, at the head commit it checked, with every gate green and all changed files under docs/graph/generated
+    oracle: A test of the workflow guard refuses another author, a red gate, a head that moved and a changed file outside that folder
     recipe: mise run test
-    threshold: "0 other pull requests with auto-merge"
+    threshold: "0 other pull requests merged"
 tasks:
   - LAG-T-017-01
   - LAG-T-017-02

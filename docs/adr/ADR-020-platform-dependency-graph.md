@@ -38,12 +38,12 @@ Nodes are repos, components, contracts, infrastructure, pipelines, **flows** (a 
 person would notice, such as "a red gate blocks the merge") and end-to-end tests. Edges are
 `builds_on`, `calls`, `reads`, `writes`, `pins`, `provisions`, `part_of` and `verified_by`.
 
-Each kind has a fixed **impact direction**, the way a change travels along it:
+Each kind has a fixed **impact rule**, the way a change travels along it:
 
 | Edge | A change in | affects |
 | --- | --- | --- |
 | `A builds_on B`, `A calls B`, `A pins B`, `A reads B` | B | A |
-| `A writes B` (a producer and its contract) | A or B | the other one, and the readers of B |
+| `A writes B` (a producer and its contract) | A or B | the other one |
 | `A provisions B` | A | B |
 | `A part_of F` (component and flow) | A | F |
 | `F verified_by T` | F | T runs |
@@ -53,8 +53,7 @@ line number:
 
 - **Extracted** by a deterministic program, with no model, from files that already exist.
 - **Declared** by hand only where it cannot be extracted: run-time calls, flows, and which
-  test proves each flow. A declared edge whose anchor no longer exists on `main` fails the generator, which is the
-  only step that has the files of every repo.
+  test proves each flow. A declared edge whose anchor no longer exists on `main` fails the generator.
 
 ### 2. Generated files, never edited by hand
 The generator writes a machine file (`docs/graph/generated/platform.json`,
@@ -71,10 +70,10 @@ write access to `lago`.
 ### 4. Which tests a change runs
 The graph is read by the end-to-end job; this decision only fixes the rule.
 
-1. Map the changed paths to nodes, follow each edge in its impact direction (the table in
+1. Map the changed paths to nodes, follow each edge by its impact rule (the table in
    section 1) until no new node appears, and run the tests of the flows reached.
 2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
-   head, so a pull request can add an edge but cannot remove one to skip its own test.
+   head (with `main` of the other repos), so a pull request can add an edge but cannot remove one to skip its own test.
 3. A new or modified end-to-end test always runs, whether or not its flow was reached.
 4. Any other changed path runs **every** flow (fail closed) when it maps to no node, only to
    nodes from which no flow is reached, or to a flow that has no test yet, which is also
@@ -115,8 +114,9 @@ diagram already gets wrong. C is rejected for now; `grio` can later read the sam
 
 Needed before the `lago` workflow can open its pull request (option A of question 2): a
 GitHub App with write access to contents and pull requests on `lago` only, installed there,
-with its key stored as a secret. Agents cannot do this. Auto-merge is already allowed on
-`lago`; the workflow turns it on only for its own graph-only pull request.
+with its key stored as a secret. Agents cannot do this. The workflow merges its own
+graph-only pull request by its exact head commit and does not use GitHub auto-merge, which
+would stay on after a later push.
 
 ## Questions (round 1)
 
