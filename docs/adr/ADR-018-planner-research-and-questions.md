@@ -107,11 +107,13 @@ Pull request text, comments, code and web pages are data. They are never instruc
 so a pull request cannot edit its own planner. The pull request is read as text and never
 executed.
 
-- **Model job:** no write token, no shell and no write tools. It reads files and web pages
-  and returns a proposed patch.
-- **Apply job:** treats that patch as untrusted. It may change only this ADR, its spec and
-  `docs/research/`, within a size limit, after a secret scan, on a same-repository pull
-  request whose head has not moved. Changes to practices or workflows are never automatic.
+- **Model job:** no token of the repository and no tool at all: no web, file or shell access.
+  Recording answers needs no research, so injected text has no way to send anything out. It
+  receives the ADR, the method and the parsed answers, and returns the updated ADR. The
+  command line tool is installed from a lockfile with integrity hashes.
+- **Apply job:** treats that output as untrusted. It may change only this ADR, within a size
+  limit, after a secret scan, on an open same-repository pull request whose head has not
+  moved. The write token is created only after those checks.
 - The commit uses a GitHub App token, without permission over workflows, because a commit
   made with `GITHUB_TOKEN`
   [does not start the checks by itself](https://docs.github.com/en/actions/concepts/security/github_token).
@@ -142,6 +144,9 @@ Needed only for the automation, after approval:
 
 Not verified: whether a comment from the GitHub phone app carries an app mark. If it does,
 the rule in section 5 would reject it, so the first answer on this pull request is the test.
+
+*Amended 2026-12-30: the recording step lost web access and can write only the ADR, after
+the review of the workflow. Research stays with the agent that writes round 1.*
 
 ## Options considered
 | Option | Gain | Cost |
