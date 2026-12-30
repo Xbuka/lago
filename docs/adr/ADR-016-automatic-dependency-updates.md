@@ -119,8 +119,9 @@ change. A check that enforces the commit format is not part of this proposal.
   reviewer's approval does not lift another's objection.
 - The owner cannot approve their own pull request, so a `needs-owner` pull request under
   their account is merged with the ruleset bypass.
-- A wrong verdict or a reviewer outage does not block for good: the owner merges with the
-  ruleset bypass, or a person with write access posts the review.
+- A wrong verdict or a reviewer outage does not block for good. For a wrong verdict the owner
+  merges with the ruleset bypass, because another approval does not lift it. When the reviewer
+  is down, a person with write access may also post the review.
 - The reviewer job fails closed after 30 minutes or on a change too large to review.
 - The reviewer needs a runner labelled `agy-judge` registered for each repo that calls it.
 

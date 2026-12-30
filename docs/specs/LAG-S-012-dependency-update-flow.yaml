@@ -14,7 +14,7 @@ in_scope:
   - An automatic reviewer that posts the rubric review for the HEAD SHA
   - Require Contract, Proof, Review and Decisions on every pull request and add pr-artifacts to the required checks
   - Before pr-artifacts is required in a repo, the gate and the reviewer run there as advisory on at least one real pull request that reaches success
-  - "Owner override, for a wrong verdict or a reviewer outage: merge with the ruleset bypass, or a person with write access posts the review; removing pr-artifacts from the required checks rolls back"
+  - "Owner override for a wrong verdict is the ruleset bypass; in a reviewer outage a person with write access may also post the review; removing pr-artifacts from the required checks rolls back"
   - "The reviewer job fails closed: it has a 30 minute limit, refuses a change too large to review and leaves the status red or pending, and a re-run retries it"
   - A pre-release of hkit (renamed pixies by ADR-015) that the Proof step runs, pinned by version and checksum
   - A shared Renovate preset in quilombo whose pull request text feeds Contract and Decisions
