@@ -21,4 +21,4 @@ jobs:
   proposal-judge:
     # An edit matters only when it changes the base branch.
     if: github.event.action != 'edited' || github.event.changes.base != null
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@8f27636a46699fc41d9ee8e5c067a131e95565fd
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@3cf5663c892606ca72b9e31063e42826b5dc2ddf
