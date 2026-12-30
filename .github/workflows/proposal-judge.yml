@@ -22,9 +22,7 @@ concurrency:
 jobs:
   proposal-judge:
     if: github.event.workflow_run.event == 'pull_request'
-    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@1feb72097854a5af97ca61e9e5086dc090fec1a9
+    uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@7b005483322cef81bbb25eb0fc8737cbd6b48117
     with:
       head_sha: ${{ github.event.workflow_run.head_sha }}
       enabled: true
-      # Records the rubric in the verdict.
-      tempo_ref: 0132586f94e24b059dcb3fd0aff138b4f65e9125
