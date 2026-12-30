@@ -69,15 +69,28 @@ milestone versions.
 | Inference engines and models | also need a performance comparison (`bench` label, `Bench A-B`) |
 | Grouping | small updates in one weekly pull request; big ones one by one |
 
+The version number is the starting point. The reviewer also reads the dependency's release
+notes, which can only **raise** the risk: a small update that announces a breaking change
+becomes big, and a big one never becomes small. Release notes are untrusted data, never
+instructions.
+
 Renovate's own documentation excludes `0.x` from automatic merging, because SemVer lets
 it break at any time.
 
 ### 5. Versioning
-- Everything on `main`, updates included, ships with the current milestone (`v0.4` as
-  `v0.4.0`). No `x.x.1` branches and no feature flags for now.
+The platform default is [Semantic Versioning 2.0.0](https://semver.org/) with
+[Conventional Commits](https://www.conventionalcommits.org/) (the squash commit title
+included).
+
+- The milestone sets the minor version: `v0.4` is released as `v0.4.0`. Everything on
+  `main` before that release, updates included, ships in it, with no feature flags.
+- A fix after a release is a patch (`v0.4.1`). How it is cut when `main` already holds
+  work for the next milestone is decided when the first one is needed.
 - When something must be published before the milestone closes, such as a binary that CI
   needs, a pre-release is cut from `main`, marked as pre-release (`v0.4.0-rc.1`).
-- `x.x.1` is kept for when outside users depend on a released version.
+
+Today's release scripts only map a milestone to `x.y.0`, so patch releases need a later
+change. A check that enforces the commit format is not part of this proposal.
 
 ## Open questions for the owner
 1. **Are the rules of section 4 right?**

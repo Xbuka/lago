@@ -18,12 +18,13 @@ in_scope:
   - Major updates and minor updates of 0.x dependencies wait for the owner, and other updates merge by themselves once all four artifacts are green
   - A minimum release age of 7 days, skipped by security fixes, which still need the artifacts
   - Versions pinned by lockfile or commit SHA, small updates grouped weekly, and a Bench A-B for inference engines and models
-  - The versioning rule of ADR-016
+  - Semantic Versioning 2.0.0 and Conventional Commits as the platform default, as ADR-016 describes
+  - The reviewer reads the release notes of the dependency, which can raise the risk of an update and never lower it
 out_of_scope:
   - Installing the Renovate app, applying rulesets and changing repository settings, which belong to the owner
   - The rename of hkit to pixies itself, which follows ADR-015
   - Any exception in the artifact check for a bot
-  - Feature flags and x.x.1 release branches
+  - Feature flags, patch release tooling and a check that enforces the commit format
 anchors:
   - repo: quilombo
     path: scripts/pr_artifacts_check.ts
@@ -57,7 +58,7 @@ acs:
     threshold: "100% pass"
   - id: AC-3
     layer: security
-    statement: The reviewer treats the diff and the pull request text as data, never approves or merges, and posts nothing when it cannot judge
+    statement: The reviewer treats the diff, the pull request text and release notes as data, never approves or merges, never lowers the risk of an update, and posts nothing when it cannot judge
     oracle: offline tests with hostile fixtures
     recipe: reviewer test suite in escarlate
     threshold: "0 accepted injected instructions"

@@ -4,7 +4,7 @@ spec: LAG-S-012
 milestone: LAG-M-V0.4
 repo: escarlate
 title: Automatic reviewer that posts the rubric review for the HEAD SHA
-objective: Review each pull request with the rubric in lago REVIEW.md and post the result under an identity the artifact check trusts. The place it runs and the model are chosen and recorded in this task.
+objective: Review each pull request with the rubric in lago REVIEW.md and post the result under an identity the artifact check trusts. On a dependency update, read its release notes and mark it needs-owner when they announce a breaking change. The place it runs and the model are chosen and recorded in this task.
 executor_hint: claude
 acs:
   - AC-3
