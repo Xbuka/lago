@@ -1,0 +1,28 @@
+schema_version: task/1
+id: LAG-T-009-01
+spec: LAG-S-009
+milestone: LAG-M-V1.0
+repo: lago
+title: Write ADR-012 amending the backup decision
+objective: Author ADR-012, accepted by the owner at merge, and point ADR-011 to it.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: docs/adr/ADR-012-backup-hardening-and-volume.md
+    symbol: LAG-ADR-012
+    kind: section
+touch:
+  - docs/adr/ADR-012-backup-hardening-and-volume.md
+  - docs/adr/ADR-011-encrypted-off-host-backup-and-run-record-ci.md
+  - docs/specs/LAG-S-009-agent-data-backup-hardening.yaml
+  - docs/tasks/LAG-T-009-01.yaml
+  - docs/milestones/v1.0.yaml
+tests_frozen: []
+verify_commands:
+  - bun ../quilombo/scripts/validate_adlc.ts .
+  - mise run secret-scan
+done_when: ADR-012 is accepted, ADR-011 points to it and contract validation passes.
+max_diff_lines: 250
+updated: "2026-12-29"
