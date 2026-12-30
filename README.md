@@ -18,3 +18,7 @@ brain:
 - Global milestones (`alpha` → `v1.0`): `docs/milestones/`
 - Read vs Write: `indio` CLI reads strictly from `main` (optional thin MCP adapter later for shell-less clients); updates arrive strictly via PR validated by JSON Schema.
 - Platform Infra (`OpenTofu`, reusable CI/CD, releases, deploy, secrets) lives separately in `Xbuka/quilombo`.
+
+## License
+
+Licensed under [Apache-2.0](LICENSE). Redistributions must keep the [NOTICE](NOTICE) credit.
