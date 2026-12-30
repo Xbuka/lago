@@ -14,10 +14,10 @@ in_scope:
   - A workflow run from main that opens the pull request of a pushed agent branch without checking it out
   - The app key in an environment secret readable from main only, with the environment declared in OpenTofu
   - The pr-artifacts gate ignoring owner review comments posted through an app
-  - The evidence-gitops pull request opened with the same app
+  - The evidence-gitops pull request opened with the same app, its branch still pushed by the workflow token
   - Agent instructions that say to push the branch and not to open or approve pull requests
 out_of_scope:
-  - Creating the app, keys or secrets and changing repository settings, which belong to the owner
+  - Agents creating the app, keys or secrets or changing repository settings, which only the owner does in LAG-T-018-03
   - A separate user account for agents
   - Changes to rulesets or required checks
 anchors:

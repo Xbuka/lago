@@ -14,8 +14,10 @@ anchors:
     kind: function
 touch:
   - scripts/pr_artifacts_check.ts
+  - scripts/pr_artifacts_check.test.ts
 tests_frozen: []
 verify_commands:
+  - bun test scripts/pr_artifacts_check.test.ts
   - mise run secret-scan
 done_when: The new tests pass and the change is merged before any caller workflow is enabled.
 max_diff_lines: 80

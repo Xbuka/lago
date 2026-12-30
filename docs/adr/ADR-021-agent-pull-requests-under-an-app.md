@@ -38,7 +38,7 @@ Other pull requests merge on green checks and are not affected.
 | --- | --- | --- | --- |
 | Claude cloud sessions (Claude Code on the web, Claude Duet) | owner | No. The GitHub credential is attached outside the session by a proxy ([docs](https://code.claude.com/docs/en/claude-code-on-the-web)) | Push the branch only |
 | Agents on the Mac (with the owner's `gh` login) | owner | Could, but would need the private key on the Mac | Push the branch only |
-| `evidence-gitops` workflow | `github-actions[bot]`, or the owner if `GITOPS_TOKEN` is his token (not checked) | Yes | Use the new app's token |
+| `evidence-gitops` workflow | `github-actions[bot]`, or the owner if `GITOPS_TOKEN` is his token (not checked) | Yes | Keep pushing the branch with the workflow token; open the pull request with the app token |
 | Renovate | `renovate[bot]` | Already an app | None |
 | Copilot coding agent (`exec:copilot`) | Copilot | Already an app | None. GitHub still refuses the approval of whoever assigned the issue |
 | Planner workflow | does not open pull requests | n/a | None |
@@ -78,11 +78,14 @@ The private key is a secret of an environment `agent-pr` whose deployment branch
 - `pr_artifacts_check.ts` needs one change. Today it ignores reviews by the pull request
   author, which also ignores what agents post under the owner's name. With the app as author
   those comments would start to count. It must ignore a review comment from an owner login
-  that was posted through an app.
+  that was posted through an app. The gate reads these reviews from issue comments, where
+  GitHub exposes `performed_via_github_app`; comments from cloud sessions under the owner's
+  name carry it (seen on #65). The filter does not cover comments made with a personal token,
+  nor GitHub approvals.
 
 ## What this does not solve
 An agent that holds the owner's own token still acts as the owner: from the Mac its comments
-carry no app mark, and it could submit an approval that looks like his. Today GitHub blocks
+carry no app mark, so the filter in section 4 misses them, and it could submit an approval that looks like his. Today GitHub blocks
 that approval only because he is the author. Agents must never approve. Closing this takes
 a separate account for agents (`ADR-018`, section 5).
 
