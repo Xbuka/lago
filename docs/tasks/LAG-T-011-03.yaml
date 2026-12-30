@@ -1,0 +1,25 @@
+schema_version: task/1
+id: LAG-T-011-03
+spec: LAG-S-011
+milestone: LAG-M-V0.4
+repo: tempo
+title: Accept unmeasured USD in Gold
+objective: Keep null USD as null through Silver, Gold and the baselines, without reading it as zero.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: src/tempo_data/run_record_connectors.py
+    symbol: RunRecordGoldRow
+    kind: section
+touch:
+  - src/tempo_data/run_record_connectors.py
+  - src/tempo_data/baselines.py
+  - schemas/run_record.schema.json
+tests_frozen: []
+verify_commands:
+  - uv run pytest -q
+done_when: A record with null USD is ingested and the baselines report it as unmeasured.
+max_diff_lines: 250
+updated: "2026-12-30"

@@ -47,6 +47,7 @@ specs:
   - LAG-S-006
   - LAG-S-007
   - LAG-S-010
+  - LAG-S-011
 status: active
 related:
   - policies/bands.yaml

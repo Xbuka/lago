@@ -1,0 +1,70 @@
+schema_version: spec/1
+id: LAG-S-011
+repo: lago
+app: brain
+milestone: LAG-M-V0.4
+title: Measure cost, quota and owner interventions for every merged change in every repo
+why: The success metrics in the intent have fields but no real values, so no improvement can be proven.
+delivery: approved
+risk_class: medium
+owner_only: false
+depends_on:
+  - LAG-S-006
+in_scope:
+  - One usage marker per pull request, written by the executor, with owner asks, tokens, USD, quota units and quota kind
+  - Unmeasured USD recorded as null in run_record/1 instead of zero, with the mirrors in quilombo, tempo and escarlate kept identical
+  - One scheduled collector in quilombo that reads merged pull requests of every Xbuka repo, so no repo needs its own setup
+  - Owner interventions counted as the owner asks in the marker plus changes-requested reviews and needs-owner labels
+  - A weekly report in lago, opened as a pull request, with verified changes, USD, quota by kind, interventions and coverage per repo
+  - Markers accepted only from authors with write access to the repo
+out_of_scope:
+  - Estimating or backfilling values that were not recorded
+  - Summing quota units of different kinds
+  - Defect recurrence, already covered by the tempo baselines
+  - Telling a person from an agent that uses the same GitHub account
+  - Reading private session data into git or CI
+anchors:
+  - repo: lago
+    path: schemas/run_record.schema.json
+    symbol: RunRecord
+    kind: section
+  - repo: quilombo
+    path: scripts/collect_change_metrics.ts
+    symbol: collectChangeMetrics
+    kind: file_new
+verify_layers:
+  - unit
+  - contract
+  - schema
+  - security
+  - acceptance
+acs:
+  - id: AC-1
+    layer: schema
+    statement: A run record with null USD is valid and the three mirrors are identical to the lago schema
+    oracle: schema tests and the mirror comparison in CI
+    recipe: mise run test
+    threshold: "0 failures"
+  - id: AC-2
+    layer: unit
+    statement: A change without a marker reports every unmeasured value as null, never zero, and kinds are never summed
+    oracle: offline bun test with fixtures
+    recipe: bun test scripts/collect_change_metrics.test.ts
+    threshold: "100% pass"
+  - id: AC-3
+    layer: security
+    statement: A marker from an author without write access is ignored and the report carries no comment text
+    oracle: offline bun test with hostile fixtures
+    recipe: bun test scripts/collect_change_metrics.test.ts
+    threshold: "0 accepted outsider markers"
+  - id: AC-4
+    layer: acceptance
+    statement: The first weekly report covers every repo and shows the share of merged changes that have each value
+    oracle: report pull request in lago
+    recipe: scheduled workflow run
+    threshold: ">= 1 merged report"
+tasks:
+  - LAG-T-011-01
+  - LAG-T-011-02
+  - LAG-T-011-03
+updated: "2026-12-30"
