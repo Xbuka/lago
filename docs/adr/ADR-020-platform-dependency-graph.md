@@ -72,7 +72,8 @@ The graph is read by the end-to-end job; this decision only fixes the rule.
    section 1) until no new node appears, and run the tests of the flows reached.
 2. Use the **union** of the graph on `lago` `main` and one generated from the pull request's
    head, so a pull request can add an edge but cannot remove one to skip its own test.
-3. A changed path that maps to no node of any kind runs **every** flow (fail closed).
+3. A changed path runs **every** flow (fail closed) when it maps to no node, or only to
+   nodes from which no flow is reached. A repo node is never a catch-all for its paths.
 4. A new or modified test always runs, whether or not its flow was reached, and a scheduled
    full run catches a wrong map.
 

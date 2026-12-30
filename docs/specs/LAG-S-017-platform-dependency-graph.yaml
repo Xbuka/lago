@@ -61,7 +61,7 @@ acs:
     threshold: "100% of fixture edges, 0 extra"
   - id: AC-3
     layer: unit
-    statement: Flow selection follows each edge kind in its impact direction, always runs a new or modified test, runs every flow for a path that maps to no node and still selects a flow whose edge the pull request removes
+    statement: Flow selection follows each edge kind in its impact direction, always runs a new or modified test, runs every flow for a path that maps to no node or reaches no flow, never maps a path to a repo node by default and still selects a flow whose edge the pull request removes
     oracle: bun test on fixtures for each edge kind, a modified test and both fail-closed cases
     recipe: bun test
     threshold: "0 failures"
@@ -73,8 +73,8 @@ acs:
     threshold: "0 leaks and 0 forbidden values"
   - id: AC-5
     layer: security
-    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential
-    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout or a checkout that persists credentials
+    statement: The only code the workflow runs is the generator at a pinned quilombo commit; the pulled checkouts, including quilombo main, are read as data and keep no credential; the App token exists only in the step that opens the pull request, which changes only the generated graph files
+    oracle: A test of the workflow file fails on an unpinned generator checkout, a run step inside a pulled checkout, a checkout that persists credentials, an App token in another step or a commit path outside the generated files
     recipe: mise run test
     threshold: "0 failures"
   - id: AC-6
