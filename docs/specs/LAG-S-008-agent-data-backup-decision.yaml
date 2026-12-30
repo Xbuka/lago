@@ -10,12 +10,11 @@ risk_class: high
 owner_only: false
 depends_on: []
 in_scope:
-  - Add ADR-011 as a proposed amendment to the ADR-007 privacy boundary
+  - Add ADR-011 as an amendment to the ADR-007 privacy boundary and point ADR-007 to it
   - Leave the storage provider as an open decision with a recommendation
 out_of_scope:
   - The OpenTofu module, the Mac job and any workflow
   - Creating any bucket, key or cloud identity
-  - Marking ADR-011 accepted
 anchors:
   - path: docs/adr/ADR-011-encrypted-off-host-backup-and-run-record-ci.md
     symbol: LAG-ADR-011

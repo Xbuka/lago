@@ -1,10 +1,10 @@
 ---
 type: ADR
 id: LAG-ADR-011
-title: "ADR-011: Encrypted Off-Host Backup of Agent Data and Ephemeral CI Processing of Run Records (Proposed)"
-description: "Proposes a scheduled, create-only, age-encrypted copy of raw agent sessions and run records off the Mac, with CI able to decrypt run records only."
+title: "ADR-011: Encrypted Off-Host Backup of Agent Data and Ephemeral CI Processing of Run Records"
+description: "Adopts a scheduled, create-only, age-encrypted copy of raw agent sessions and run records off the Mac, with CI able to decrypt run records only."
 repo: lago
-status: proposed
+status: accepted
 date: 2026-12-29
 tags: [adr, evidence, backup, encryption, privacy, gitops]
 related:
@@ -15,7 +15,7 @@ related:
 # ADR-011: Encrypted Off-Host Backup of Agent Data and Ephemeral CI Processing of Run Records
 
 ## Status
-**Proposed (2026-12-29).** It becomes accepted only if the owner accepts it, and nothing is implemented. If accepted, it amends one part of `ADR-007` decision 2 ("Bronze RO Stays Local"): an **encrypted copy** of raw data may be stored off the Mac. The rest stands: raw sessions and private corpora never enter Git or GitHub Actions, in plaintext or encrypted, and Bronze stays read-only.
+**Accepted (2026-12-29)** by the owner. Nothing is implemented, and the storage provider stays an open decision. It amends one part of `ADR-007` decision 2 ("Bronze RO Stays Local"): an **encrypted copy** of raw data may be stored off the Mac. The rest stands: raw sessions and private corpora never enter Git or GitHub Actions, in plaintext or encrypted, and Bronze stays read-only.
 
 ## Context
 - Raw agent sessions live only in each agent's own store on the Mac, and `hook_events.jsonl` lives in each checkout's `.storage/`. Losing the disk loses the input of evaluation and self-improvement.
@@ -93,7 +93,7 @@ Each phase has its own spec, task and pull request. **Owner** marks what only th
 | Phase | Repo | Delivers | Owner |
 | --- | --- | --- | --- |
 | 0 | `chapeleira` | Measure the size and daily growth of sessions, SQLite stores and records; run it on the Mac once | Run it; choose the provider from the result; merge |
-| 1 | `quilombo` | OpenTofu for the two buckets; a create-only identity for the Mac; a CI identity that reads the records bucket only | Accept this ADR; approve the apply; merge |
+| 1 | `quilombo` | OpenTofu for the two buckets; a create-only identity for the Mac; a CI identity that reads the records bucket only | Approve the apply; merge |
 | 2 | `chapeleira` | Local split into `raw/` and `run_record/` upload sets, with record validation and no network in hooks | Merge |
 | 3 | `chapeleira` | Upload job: signing, `age` encryption, manifest, `launchd` schedule and alerts. **Done only after a real restore:** a raw batch downloaded and decrypted on a trusted machine, with matching checksums | Generate the `age` and signing keys and store the offline copy; store the Mac credential; install the job once; run the restore; merge |
 | 4 | `quilombo`, `tempo` | Medallion on a hosted Linux runner over `run_record/` | Add the CI key to the GitHub environment; merge |
@@ -132,7 +132,7 @@ The raw backup is complete at phase 3 and does not wait for the CI migration. Th
 - **Runners:** `mac-medallion.yml` can be retired once the hosted path reports the same conservation counts. Other self-hosted Mac work, such as the `capoeira` GPU jobs, is unaffected.
 
 ## Rollback Plan
-Before implementation: close or revert this record. After: disable the `launchd` job and the workflow; the local stores were never changed. Deleting the buckets is a separate owner decision.
+Before implementation: revert this record. After: disable the `launchd` job and the workflow; the local stores were never changed. Deleting the buckets is a separate owner decision.
 
 ## Sources
 - https://docs.cloud.google.com/storage/docs/access-control/iam-roles

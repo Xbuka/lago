@@ -4,7 +4,7 @@ spec: LAG-S-008
 milestone: LAG-M-V1.0
 repo: lago
 title: Write ADR-011 for the off-host backup of agent data
-objective: Author ADR-011 as proposed and register its spec in the v1.0 milestone.
+objective: Author ADR-011, accepted by the owner at merge, and register its spec in the v1.0 milestone.
 executor_hint: claude
 acs:
   - AC-1
@@ -18,10 +18,11 @@ touch:
   - docs/specs/LAG-S-008-agent-data-backup-decision.yaml
   - docs/tasks/LAG-T-008-01.yaml
   - docs/milestones/v1.0.yaml
+  - docs/adr/ADR-007-evidence-and-calibration-gitops.md
 tests_frozen: []
 verify_commands:
   - bun ../quilombo/scripts/validate_adlc.ts .
   - mise run secret-scan
-done_when: ADR-011 is proposed in a pull request and contract validation passes.
+done_when: ADR-011 is accepted, ADR-007 points to it and contract validation passes.
 max_diff_lines: 300
 updated: "2026-12-29"
