@@ -11,9 +11,9 @@ owner_only: false
 depends_on: []
 in_scope:
   - A second adapter in tempo/saci that runs the Codex CLI, asked only when agy gives no answer
-  - "No answer means not installed, crash, timeout or quota; a refusal of the agy settings, a tool attempt or an unreadable verdict is never taken to a second engine"
+  - "No answer means not installed, crash, timeout or quota; a refused or unreadable answer, including a refusal of the agy settings or a tool attempt, is never taken to a second engine"
   - Proof on the host, before any text is sent, that Codex cannot read a file in the home directory or in its own folder there
-  - Every Codex tool that can be switched off is off, and a run that produced anything but text is refused
+  - Every Codex tool that can be switched off is off, the ones left can neither write nor reach the network, and a run that produced anything but text is refused
   - The Codex credential is only the file its login writes under the home directory, never an environment variable
   - An input in the two reusable workflows of quilombo, empty by default
   - The report names the engine that judged
@@ -68,13 +68,13 @@ acs:
     threshold: "a bad, refused or tool-using answer never reaches Codex"
   - id: AC-3
     layer: security
-    statement: No text is sent when the home directory can be read through the Codex permission profile
+    statement: No text is sent when the home directory, or the Codex folder inside it, can be read through the Codex permission profile
     oracle: tempo tests with fake processes
     recipe: uv run pytest -q tests/test_saci_codex.py
     threshold: "0 model runs after a failed check"
   - id: AC-4
     layer: security
-    statement: On the runner, a Codex run cannot read a file in the home directory
+    statement: On the runner, a Codex run cannot read a file in the home directory or in the Codex folder inside it
     oracle: the lockdown check of the adapter on the runner itself
     recipe: one proposal judge run on the runner with agy made unavailable
     threshold: "the check passes and the verdict names codex"
@@ -92,7 +92,7 @@ acs:
     threshold: "both verdicts name codex"
   - id: AC-7
     layer: security
-    statement: Codex runs with the tools switched off, without the environment of the job, and a run with any item other than text is refused
+    statement: Codex runs with the tools switched off and without the environment of the job, its permission profile grants reads of system files only, with no write and no network, and a run with any item other than text is refused
     oracle: tempo tests with fake processes
     recipe: uv run pytest -q tests/test_saci_codex.py
     threshold: "0 tool-using runs accepted"

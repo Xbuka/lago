@@ -49,7 +49,7 @@ Codex is an agent with tools and it reads untrusted text on the owner's Mac. The
 2. Every tool that can be switched off is off. The ones left can read system files and write nothing, and none of them reaches the network.
 3. A run that produced anything but text is refused.
 
-The credential is the file that `codex login` writes under the home directory, also for an API key. No key is put in the environment. What a tool reads can only leave through the answer, which is published, so the first defence covers where the credential is. It does not cover other files the runner user can read outside the home directory.
+The credential is the file that `codex login` writes under the home directory, also for an API key. No key is put in the environment. What a tool reads can only leave through the answer, which is published, so the first defence covers where the credential is. It does not cover other files the runner user can read outside the home directory. The `agy` login on the same user is covered only as far as it is a file under that directory.
 
 The reserve is off until the owner signs Codex in on the runner. Which credential to use is the owner's choice: the OpenAI documentation advises against a ChatGPT login file in CI for public repositories (LAG-S-019).
 
