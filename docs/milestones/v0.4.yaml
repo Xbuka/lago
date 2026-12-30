@@ -25,6 +25,7 @@ in_scope:
   - Planner that researches, proposes options and asks the owner in the pull request (LAG-S-014, ADR-018)
   - One generated dependency graph of the platform, kept in lago and used to pick end-to-end flows (LAG-S-017, ADR-020)
   - First real service deploy via quilombo reusable CI/CD with smoke test, OTel export, and rollback rehearsal (deploy_smoke_receipt/1)
+  - Codex as the reserve engine of the proposal judge and the auto review, off until the owner signs it in (LAG-S-019, ADR-014)
 out_of_scope:
   - Unverified vendor lock-in outside Ports & Adapters
   - L4 fully unsupervised production merges (remains hard-disabled), except small dependency updates under ADR-016
@@ -55,6 +56,7 @@ specs:
   - LAG-S-014
   - LAG-S-016
   - LAG-S-017
+  - LAG-S-019
 status: active
 related:
   - policies/bands.yaml

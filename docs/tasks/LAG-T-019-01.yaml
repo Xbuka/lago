@@ -1,0 +1,34 @@
+schema_version: task/1
+id: LAG-T-019-01
+spec: LAG-S-019
+milestone: LAG-M-V0.4
+repo: tempo
+title: Add the Codex adapter and the reserve option to saci
+objective: Ask a locked down Codex run when agy gives no answer, behind an option that is off by default.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+  - AC-7
+anchors:
+  - path: src/tempo_data/saci/proposal.py
+    symbol: judge
+    kind: function
+  - path: src/tempo_data/saci/review.py
+    symbol: main
+    kind: function
+touch:
+  - src/tempo_data/saci/adapters/codex_review.py
+  - src/tempo_data/saci/adapters/agy_review.py
+  - src/tempo_data/saci/port.py
+  - src/tempo_data/saci/proposal.py
+  - src/tempo_data/saci/review.py
+  - tests/test_saci_codex.py
+tests_frozen: []
+verify_commands:
+  - uv run ruff format --check . && uv run ruff check .
+  - uv run pytest -q
+done_when: Tests pass and a run without the option behaves as before.
+max_diff_lines: 500
+updated: "2026-12-30"

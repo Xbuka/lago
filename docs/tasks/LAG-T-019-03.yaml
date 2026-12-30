@@ -1,0 +1,27 @@
+schema_version: task/1
+id: LAG-T-019-03
+spec: LAG-S-019
+milestone: LAG-M-V0.4
+repo: lago
+title: Turn the reserve on for lago
+objective: After the owner signs Codex in on the runner, pin the two callers to the new quilombo commit, set the tempo pin, pass the reserve and watch one real run.
+executor_hint: claude
+acs:
+  - AC-4
+  - AC-6
+anchors:
+  - path: .github/workflows/proposal-judge.yml
+    symbol: proposal-judge
+    kind: config_key
+  - path: .github/workflows/auto-review.yml
+    symbol: auto-review
+    kind: config_key
+touch:
+  - .github/workflows/proposal-judge.yml
+  - .github/workflows/auto-review.yml
+tests_frozen: []
+verify_commands:
+  - actionlint .github/workflows/*.yml
+done_when: A real pull request is judged and reviewed by Codex while agy is unavailable.
+max_diff_lines: 40
+updated: "2026-12-30"
