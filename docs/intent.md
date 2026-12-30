@@ -71,7 +71,8 @@ regressing any measured metric.
    receipts, or stale tree hashes exit non-zero.
 4. **PR-only into `main` + Option A PR Artifacts:** concise purpose-tailored PR cover
    sheet; `Contract` (PR-level) + mandatory **`Proof`** (HEAD SHA) + `Review` + `Decisions`
-   (+ `Bench A-B` for `bench`/`perf` labels). Per-milestone SemVer GitHub Releases publish
+   (+ `Bench A-B` for `bench`/`perf` labels, and `Questions`
+   while a proposal asks the owner). Per-milestone SemVer GitHub Releases publish
    post-merge on `main` (`alpha -> v0.0.1-alpha`, ..., `v1.0 -> v1.0.0`).
 5. **Security rules are fixed (non-configurable):** taint, secrets, supply chain, and
    `unsafe`/eval gates cannot be disabled per project.
