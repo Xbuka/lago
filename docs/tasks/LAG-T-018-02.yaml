@@ -7,6 +7,7 @@ title: Create the agent account and connect the agents to it
 objective: The owner creates the machine account, sets its login in the variable of LAG-T-018-01 and in the README, accepts its invitations, connects Claude to it, puts its token on the Mac for agents and replaces GITOPS_TOKEN if it is his.
 executor_hint: owner
 acs:
+  - AC-1
   - AC-2
 anchors:
   - path: infra/github/README.md
@@ -18,6 +19,6 @@ touch:
 tests_frozen: []
 verify_commands:
   - mise run secret-scan
-done_when: A needs-owner pull request from a cloud session is authored by the agent account and the owner merges it without bypass.
+done_when: The account has two-factor sign-in, its tokens expire and reach only the agent repositories, cloud and Mac pull requests are authored by it, its bypass is refused and the owner merges a needs-owner pull request without bypass.
 max_diff_lines: 20
 updated: "2026-12-30"
