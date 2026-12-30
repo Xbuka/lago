@@ -13,7 +13,7 @@ related:
   - docs/glossary.yaml
   - docs/adr/ADR-001-lago-platform-brain-and-cqrs.md
 created: 2026-12-28
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Global Intent — Boiuna (`Xbuka`)
@@ -31,6 +31,17 @@ changes per dollar without sacrificing quality**.
 
 - **ADLC (*Agentic Development Lifecycle*):** `intent -> spec -> code -> tests/verify -> CI/CD -> infra/deploy -> observability -> learning/autoresearch`.
 - **ACP (*Agent Control Plane*):** control plane governing execution, policy, state, retries, async escalation, graduated autonomy, and telemetry across agents.
+
+### Independence
+
+The platform depends on nothing external to run a full cycle.
+
+- **GitHub is a trigger, not the owner of the logic.** Every step runs through a command of
+  ours, also without GitHub.
+- **Every model can be swapped for a local one.**
+
+External services and hosted models stay usable as options. This is the direction, not the
+current state: the known gaps are listed in the vision, and `v1.0` proves the principle.
 
 ## 2. Success Metrics (Measured Independently)
 

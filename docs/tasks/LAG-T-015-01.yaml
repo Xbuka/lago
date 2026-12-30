@@ -1,0 +1,28 @@
+schema_version: task/1
+id: LAG-T-015-01
+spec: LAG-S-015
+milestone: LAG-M-V1.0
+repo: lago
+title: Write the independence principle into intent, vision and the v1.0 milestone
+objective: Record the principle and the known gaps without changing any decision.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: docs/intent.md
+    symbol: Independence
+    kind: section
+touch:
+  - docs/intent.md
+  - docs/vision/VISION.md
+  - docs/milestones/v1.0.yaml
+  - docs/specs/LAG-S-015-platform-independence.yaml
+  - docs/tasks/LAG-T-015-01.yaml
+tests_frozen: []
+verify_commands:
+  - bun ../quilombo/scripts/validate_adlc.ts .
+  - mise run secret-scan
+done_when: Intent, vision and v1.0 state the principle and contract validation passes.
+max_diff_lines: 150
+updated: "2026-12-30"

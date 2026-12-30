@@ -1,0 +1,44 @@
+schema_version: spec/1
+id: LAG-S-015
+repo: lago
+app: brain
+milestone: LAG-M-V1.0
+title: Record that the platform runs a full cycle without external services
+why: The owner wants the platform to depend on nothing, with GitHub only as a trigger, and no contract said so.
+delivery: implemented-unverified
+risk_class: low
+owner_only: false
+depends_on: []
+in_scope:
+  - State the principle in the intent and the vision
+  - Add the exit criterion for a full cycle without external services to the v1.0 milestone
+  - List where current decisions fall short of the principle
+out_of_scope:
+  - Reversing or amending any accepted ADR
+  - Any code, workflow, local adapter or cloud resource
+anchors:
+  - path: docs/intent.md
+    symbol: Independence
+    kind: section
+  - path: docs/milestones/v1.0.yaml
+    symbol: exit_criteria
+    kind: config_key
+verify_layers:
+  - contract
+  - security
+acs:
+  - id: AC-1
+    layer: contract
+    statement: ADLC contracts validate with LAG-S-015, LAG-T-015-01 and the new exit criterion in place
+    oracle: validate_adlc.ts exits 0
+    recipe: bun ../quilombo/scripts/validate_adlc.ts .
+    threshold: "0 errors"
+  - id: AC-2
+    layer: security
+    statement: No secret, account identifier or local path is added
+    oracle: gitleaks returns zero findings
+    recipe: mise run secret-scan
+    threshold: "0 leaks"
+tasks:
+  - LAG-T-015-01
+updated: "2026-12-30"
