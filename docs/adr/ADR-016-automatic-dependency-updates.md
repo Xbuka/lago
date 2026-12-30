@@ -16,8 +16,8 @@ related:
 # ADR-016: Automatic Dependency Updates Under the Same Gates as Any Change
 
 ## Status
-**Accepted (2026-12-30)** by the owner. Nothing is implemented. `LAG-S-012` stays `draft`:
-starting the implementation needs a separate go-ahead.
+**Accepted (2026-12-30)** by the owner, who also approved starting `LAG-S-012`. Nothing is
+implemented yet.
 
 ## Context
 Nothing in `Xbuka` opens a pull request when a dependency releases a new version.

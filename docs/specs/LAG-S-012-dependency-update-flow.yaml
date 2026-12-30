@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Open dependency updates automatically and hold them to the same proofs as any change
 why: Dependencies age unnoticed, and today an update branch would pass the artifact check with nothing published.
-delivery: draft
+delivery: approved
 risk_class: high
 owner_only: false
 depends_on: []
