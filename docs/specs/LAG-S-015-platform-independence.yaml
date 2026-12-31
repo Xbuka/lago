@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V1.0
 title: Record that the platform runs a full cycle without external services
 why: The owner wants the platform to depend on nothing, with GitHub only as a trigger, and no contract said so.
-delivery: verified
+delivery: implemented-unverified
 risk_class: low
 owner_only: false
 depends_on: []
@@ -41,4 +41,4 @@ acs:
     threshold: "0 leaks"
 tasks:
   - LAG-T-015-01
-updated: "2026-12-31"
+updated: "2026-12-30"
