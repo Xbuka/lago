@@ -11,6 +11,7 @@ owner_only: false
 depends_on: []
 in_scope:
   - The adlc-check job installs the pinned release through quilombo and validates this checkout with it
+  - Rollback from a bad release by pointing the pinned quilombo ref back in a pull request
 out_of_scope:
   - Removing validate_adlc from quilombo, where other scripts use it as a library
 anchors:
@@ -18,6 +19,8 @@ anchors:
     symbol: adlc-check
     kind: config_key
 verify_layers:
+  - unit
+  - contract
   - ci
 acs:
   - id: AC-1
@@ -26,6 +29,18 @@ acs:
     oracle: check run on the pull request
     recipe: open the pull request
     threshold: "green"
+  - id: AC-2
+    layer: unit
+    statement: A download that does not match the pinned checksum installs nothing and exits non-zero, which fails adlc-check
+    oracle: quilombo unit test asserts the exit code and that no binary exists
+    recipe: bun test scripts/install_pixies.test.ts
+    threshold: "100% pass"
+  - id: AC-3
+    layer: contract
+    statement: adlc-check is a required status check, so a missing, pending, skipped or failed run does not let the pull request merge
+    oracle: the rules of the main branch list adlc-check as required
+    recipe: gh api repos/Xbuka/lago/rules/branches/main
+    threshold: "adlc-check listed"
 tasks:
   - LAG-T-016-01
-updated: "2026-12-30"
+updated: "2026-12-31"

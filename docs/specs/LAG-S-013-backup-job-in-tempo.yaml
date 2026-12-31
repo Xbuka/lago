@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V1.0
 title: Move the backup split and upload job to tempo
 why: ADR-015 narrowed hkit, so the chapeleira placement of backup phases 2 and 3 in ADR-011 no longer holds.
-delivery: verified
+delivery: implemented-unverified
 risk_class: low
 owner_only: false
 depends_on:
@@ -36,4 +36,4 @@ acs:
     threshold: "0 leaks"
 tasks:
   - LAG-T-013-01
-updated: "2026-12-31"
+updated: "2026-12-30"

@@ -8,6 +8,8 @@ objective: Replace the validate_adlc call in CI with the pinned pixies.
 executor_hint: claude
 acs:
   - AC-1
+  - AC-2
+  - AC-3
 anchors:
   - path: .github/workflows/ci.yml
     symbol: adlc-check
