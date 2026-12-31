@@ -1,0 +1,25 @@
+name: planner
+
+# Records the owner's `/answer` comment of a proposal pull request in its ADR (LAG-ADR-018).
+# It runs from `main` (issue_comment), so a pull request cannot edit it. Off until the owner
+# says so: flip `enabled` to true.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  planner:
+    uses: Xbuka/quilombo/.github/workflows/reusable-planner.yml@d25bf2c639c2450e1432b9a5024f33dd0d1f1ae2 # LAG-ADR-018
+    with:
+      enabled: false
+      quilombo_ref: d25bf2c639c2450e1432b9a5024f33dd0d1f1ae2
+      owner_id: "7072378"
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Empty here: the called job reads it from the `agent-pr` environment (only `main`).
+      AUTHOR_APP_PRIVATE_KEY: ${{ secrets.AUTHOR_APP_PRIVATE_KEY }}
