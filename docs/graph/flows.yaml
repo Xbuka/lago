@@ -1,0 +1,57 @@
+# Hand-written input of the dependency graph (LAG-ADR-020): run-time calls, flows and the
+# test that proves each flow. Everything that can be extracted from files stays out.
+schema_version: graph_flows/1
+calls:
+  - kind: calls
+    from: { anchor: { repo: escarlate, path: projects/grio/lib/grio/harness/hkit.ex, symbol: Grio.Harness.Hkit, kind: module }, node: projects/grio }
+    to: { anchor: { repo: chapeleira, path: crates/hkit-cli/src/main.rs, symbol: main, kind: function }, node: crates }
+  - kind: calls
+    from: { anchor: { repo: tempo, path: src/tempo_data/judge_cascade.py, symbol: hkit, kind: function }, node: src/tempo_data }
+    to: { anchor: { repo: chapeleira, path: crates/hkit-cli/src/main.rs, symbol: main, kind: function }, node: crates }
+  - kind: calls
+    from: { anchor: { repo: quilombo, path: .github/workflows/reusable-auto-review.yml, symbol: tempo-review-pr, kind: section } }
+    to: { anchor: { repo: tempo, path: src/tempo_data/saci/review.py, symbol: PullReview, kind: class }, node: src/tempo_data/saci }
+  - kind: calls
+    from: { anchor: { repo: quilombo, path: .github/workflows/reusable-proposal-judge.yml, symbol: tempo-judge-proposal, kind: section } }
+    to: { anchor: { repo: tempo, path: src/tempo_data/saci/proposal.py, symbol: def, kind: module }, node: src/tempo_data/saci }
+  - kind: calls
+    from: { anchor: { repo: quilombo, path: .github/workflows/reusable-evidence-gitops.yml, symbol: tempo-medallion, kind: section } }
+    to: { anchor: { repo: tempo, path: src/tempo_data/medallion.py, symbol: def, kind: module }, node: src/tempo_data }
+flows:
+  - id: blocked-merge
+    title: A red pr-artifacts gate blocks the merge
+    parts:
+      - { anchor: { repo: quilombo, path: scripts/pr_artifacts_check.ts, symbol: evaluate, kind: function } }
+      - { anchor: { repo: quilombo, path: scripts/pr_artifacts_auto.ts, symbol: main, kind: function } }
+    tests:
+      - { anchor: { repo: quilombo, path: scripts/pr_artifacts_check.test.ts, symbol: evaluate, kind: test } }
+  - id: agent-pull-request
+    title: A pushed agent branch gets a pull request
+    parts:
+      - { anchor: { repo: quilombo, path: .github/workflows/reusable-agent-pr.yml, symbol: reusable-agent-pr, kind: config_key } }
+    tests: []
+  - id: planner-answer
+    title: A comment on a proposal gets a planner answer
+    parts:
+      - { anchor: { repo: quilombo, path: .github/workflows/reusable-planner.yml, symbol: workflow_call, kind: config_key } }
+      - { anchor: { repo: quilombo, path: scripts/planner_apply.ts, symbol: apply, kind: function } }
+    tests:
+      - { anchor: { repo: quilombo, path: scripts/planner_workflow.test.ts, symbol: test, kind: test } }
+  - id: auto-review
+    title: A pull request gets an automatic review
+    parts:
+      - { anchor: { repo: quilombo, path: .github/workflows/reusable-auto-review.yml, symbol: workflow_call, kind: config_key } }
+    tests:
+      - { anchor: { repo: tempo, path: tests/test_saci_review.py, symbol: def, kind: test } }
+  - id: proposal-judge
+    title: A proposal is judged before the owner reads it
+    parts:
+      - { anchor: { repo: quilombo, path: .github/workflows/reusable-proposal-judge.yml, symbol: workflow_call, kind: config_key } }
+    tests:
+      - { anchor: { repo: tempo, path: tests/test_saci_proposal.py, symbol: def, kind: test } }
+  - id: goal-gate
+    title: grio runs the hkit gate on the work of an agent
+    parts:
+      - { anchor: { repo: escarlate, path: projects/grio/lib/grio/harness/hkit.ex, symbol: Grio.Harness.Hkit, kind: module }, node: projects/grio }
+    tests:
+      - { anchor: { repo: escarlate, path: projects/grio/test/grio/harness/hkit_test.exs, symbol: Grio.Harness.HkitTest, kind: test } }
