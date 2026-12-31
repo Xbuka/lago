@@ -13,10 +13,10 @@ calls:
     to: { anchor: { repo: tempo, path: src/tempo_data/saci/review.py, symbol: PullReview, kind: class }, node: src/tempo_data/saci }
   - kind: calls
     from: { anchor: { repo: quilombo, path: .github/workflows/reusable-proposal-judge.yml, symbol: tempo-judge-proposal, kind: section } }
-    to: { anchor: { repo: tempo, path: src/tempo_data/saci/proposal.py, symbol: def, kind: module }, node: src/tempo_data/saci }
+    to: { anchor: { repo: tempo, path: src/tempo_data/saci/proposal.py, symbol: _clean, kind: function }, node: src/tempo_data/saci }
   - kind: calls
     from: { anchor: { repo: quilombo, path: .github/workflows/reusable-evidence-gitops.yml, symbol: tempo-medallion, kind: section } }
-    to: { anchor: { repo: tempo, path: src/tempo_data/medallion.py, symbol: def, kind: module }, node: src/tempo_data }
+    to: { anchor: { repo: tempo, path: src/tempo_data/medallion.py, symbol: main, kind: function }, node: src/tempo_data }
 flows:
   - id: blocked-merge
     title: A red pr-artifacts gate blocks the merge
@@ -42,13 +42,13 @@ flows:
     parts:
       - { anchor: { repo: quilombo, path: .github/workflows/reusable-auto-review.yml, symbol: workflow_call, kind: config_key } }
     tests:
-      - { anchor: { repo: tempo, path: tests/test_saci_review.py, symbol: def, kind: test } }
+      - { anchor: { repo: tempo, path: tests/test_saci_review.py, symbol: _answer, kind: test } }
   - id: proposal-judge
     title: A proposal is judged before the owner reads it
     parts:
       - { anchor: { repo: quilombo, path: .github/workflows/reusable-proposal-judge.yml, symbol: workflow_call, kind: config_key } }
     tests:
-      - { anchor: { repo: tempo, path: tests/test_saci_proposal.py, symbol: def, kind: test } }
+      - { anchor: { repo: tempo, path: tests/test_saci_proposal.py, symbol: _answer, kind: test } }
   - id: goal-gate
     title: grio runs the hkit gate on the work of an agent
     parts:
