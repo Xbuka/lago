@@ -25,4 +25,8 @@ jobs:
     uses: Xbuka/quilombo/.github/workflows/reusable-proposal-judge.yml@530947979f797cc0a2b2283e4d7e3b430f8957d5 # TEM-T-008-02
     with:
       head_sha: ${{ github.event.workflow_run.head_sha }}
+      # Codex answers only when agy gives no answer (LAG-S-019); it needs `codex login` on the
+      # runner user. The tempo pin is the first with `--fallback`.
+      fallback: codex
+      tempo_ref: "67bc82a570f25bfb95954603348222d74e0915b7" # LAG-T-019-01
       enabled: true
