@@ -28,12 +28,12 @@ jobs:
       issues: write
       pull-requests: write
       statuses: write
-    uses: Xbuka/quilombo/.github/workflows/reusable-auto-review.yml@0923a067c6ff1bf8a7ea5511364c34623a9b1800 # QUI-T-021-01
+    uses: Xbuka/quilombo/.github/workflows/reusable-auto-review.yml@e5f2ad33a30003e0794b8daf3745995497ecce9f # LAG-T-017-03
     with:
       head_sha: ${{ github.event.workflow_run.head_sha }}
       # Codex answers only when agy gives no answer (LAG-S-019); it needs `codex login` on the
-      # runner user. The tempo pin is the first with `--fallback`.
+      # runner user. The pins also leave the graph JSON unread in the graph pull request (LAG-S-017).
       fallback: codex
-      tempo_ref: "3a353c66db4f3624f033875d456a0c1b0d6c305e" # LAG-T-019-01
+      tempo_ref: "9aa7fd2799e3074bc9bf4ea342354d331e4c0278" # LAG-T-017-03
     secrets:
       REVIEWER_APP_PRIVATE_KEY: ${{ secrets.REVIEWER_APP_PRIVATE_KEY }}
