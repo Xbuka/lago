@@ -56,7 +56,21 @@
         {
           "if": { "properties": { "kind": { "enum": ["component", "contract", "infrastructure", "pipeline", "test"] } } },
           "then": { "required": ["path"] }
-        }
+        },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "repo" } } }, "then": { "properties": { "id": { "pattern": "^repo:" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "component" } } }, "then": { "properties": { "id": { "pattern": "^component:" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "contract" } } }, "then": { "properties": { "id": { "pattern": "^contract:" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "infrastructure" } } }, "then": { "properties": { "id": { "pattern": "^infrastructure:" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "pipeline" } } }, "then": { "properties": { "id": { "pattern": "^pipeline:" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "flow" } } }, "then": { "properties": { "id": { "pattern": "^flow:" } } } },
+        { "if": { "required": ["kind"], "properties": { "kind": { "const": "test" } } }, "then": { "properties": { "id": { "pattern": "^test:" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "lago" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:lago(/|$)" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "quilombo" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:quilombo(/|$)" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "chapeleira" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:chapeleira(/|$)" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "escarlate" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:escarlate(/|$)" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "tempo" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:tempo(/|$)" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "capoeira" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:capoeira(/|$)" } } } },
+        { "if": { "required": ["repo"], "properties": { "repo": { "const": "paje" } } }, "then": { "properties": { "id": { "pattern": "^[a-z]+:paje(/|$)" } } } }
       ]
     },
     "edge": {
