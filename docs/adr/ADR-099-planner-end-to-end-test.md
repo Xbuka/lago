@@ -20,14 +20,22 @@ pull request without merging.
 ## Questions (round 1)
 
 ### Q1. Which language should the planner use in the questions it asks you?
-Status: open
+Status: answered
 
 - A: English, like the rest of the repositories.
 - B: Portuguese, like our chat.
 
 Recommendation: **A**, because what is in git is in English.
 
+Answer: A. [Comment](https://github.com/Xbuka/lago/pull/83#issuecomment-8242474313)
+
+Rejected: B (Portuguese), because the questions live in the ADR, which is in git, and what is in git is in English.
+
 ### Q2. Should a test proposal like this one be closed after it works?
-Status: open
+Status: answered
 
 Recommendation: **yes**.
+
+Answer: yes (the recommendation). [Comment](https://github.com/Xbuka/lago/pull/83#issuecomment-8242474313)
+
+Rejected: no, because this is a throwaway test proposal that is to be closed without merging.
