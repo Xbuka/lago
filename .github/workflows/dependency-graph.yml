@@ -1,0 +1,207 @@
+# Keeps docs/graph/generated current through a pull request (LAG-ADR-020, LAG-T-017-03).
+# The only code run is this file and the generator at a pinned quilombo commit; the checkouts of
+# the seven repos are read as data. The boiuna-author app opens and merges the pull request,
+# never with GitHub auto-merge, and only when it changes nothing outside docs/graph/generated.
+name: dependency-graph
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  # A finished gate is a chance to merge the open graph pull request.
+  workflow_run:
+    workflows: ["pr-artifacts-publish"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  update:
+    name: update
+    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: agent-pr
+    concurrency: dependency-graph-update
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the generator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/quilombo
+          ref: 6afb835658662799a7f8727b285379b270b56fc1 # LAG-T-017-02
+          path: generator
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/lago
+          ref: main
+          path: repos/lago
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/quilombo
+          ref: main
+          path: repos/quilombo
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/chapeleira
+          ref: main
+          path: repos/chapeleira
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/escarlate
+          ref: main
+          path: repos/escarlate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/tempo
+          ref: main
+          path: repos/tempo
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/capoeira
+          ref: main
+          path: repos/capoeira
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/paje
+          ref: main
+          path: repos/paje
+          persist-credentials: false
+      - name: Setup mise (bun)
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          install_args: bun@1.5.0
+      - name: Generate the graph
+        run: bun generator/scripts/dependency_graph.ts generate --root repos --out out
+      - name: Mint the author App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23liDmBvgg7Q48d3Wn
+          private-key: ${{ secrets.AUTHOR_APP_PRIVATE_KEY }}
+          repositories: lago
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open or update the graph pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          DIR=docs/graph/generated
+          R="repos/${GITHUB_REPOSITORY}"
+          BRANCH=graph/platform
+          # The commits read change on every run, so only nodes and edges count as a change.
+          same() {
+            gh api -H "Accept: application/vnd.github.raw+json" "$R/contents/$DIR/platform.json?ref=$1" > old.json 2>/dev/null &&
+              cmp -s <(jq -S 'del(.commits)' old.json) <(jq -S 'del(.commits)' out/platform.json)
+          }
+          gh api -X GET "$R/pulls" -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:${BRANCH}" > open.json
+          OPEN="$(jq length open.json)"
+          if same main; then
+            # main caught up by another way: an open graph pull request is out of date.
+            [ "$OPEN" = "0" ] || gh api -X PATCH "$R/pulls/$(jq '.[0].number' open.json)" -f state=closed > /dev/null
+            echo "The graph on main is current."
+            exit 0
+          fi
+          BASE="$(gh api "$R/git/ref/heads/main" --jq .object.sha)"
+          if [ "$OPEN" != "0" ] && same "$BRANCH" &&
+            [ "$(gh api "$R/commits/$BRANCH" --jq '.parents[0].sha')" = "$BASE" ]; then
+            echo "The open pull request is current."
+            exit 0
+          fi
+          for f in platform.json platform.md; do
+            jq -n --rawfile c "out/$f" '{content: $c, encoding: "utf-8"}' |
+              gh api "$R/git/blobs" --input - --jq "{path: \"$DIR/$f\", mode: \"100644\", type: \"blob\", sha: .sha}"
+          done | jq -s --arg base "$(gh api "$R/git/commits/$BASE" --jq .tree.sha)" '{base_tree: $base, tree: .}' > tree.json
+          TREE="$(gh api "$R/git/trees" --input tree.json --jq .sha)"
+          COMMIT="$(gh api "$R/git/commits" -f message="chore(graph): update the platform dependency graph" \
+            -f tree="$TREE" -f "parents[]=$BASE" --jq .sha)"
+          gh api "$R/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$COMMIT" > /dev/null 2>&1 ||
+            gh api -X PATCH "$R/git/refs/heads/$BRANCH" -f sha="$COMMIT" -F force=true > /dev/null
+          if [ "$OPEN" = "0" ]; then
+            cat > body.md <<'BODY'
+          ## Intent & Spec Traceability
+          - **Milestone / Spec / Task:** `LAG-M-V0.4` / `LAG-S-017` / `LAG-T-017-03`
+          - **Why:** records what is already on `main` of the seven repos.
+
+          ## Execution & Routing Summary
+          - **Agent / Model:** the `dependency-graph` workflow, no model
+          - **Scope:** `docs/graph/generated`
+          - **Key Decisions:** Generated files only, merged by the workflow when every required check passes (ADR-020, question 3).
+          BODY
+            gh api "$R/pulls" -f title="chore(graph): update the platform dependency graph" \
+              -f head="$BRANCH" -f base=main -F body=@body.md --jq .html_url
+          fi
+
+  merge:
+    name: merge
+    needs: update
+    if: ${{ !cancelled() && needs.update.result != 'failure' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: agent-pr
+    concurrency: dependency-graph-merge
+    permissions:
+      contents: read
+      checks: read
+      statuses: read
+      pull-requests: read
+    steps:
+      - name: Mint the author App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23liDmBvgg7Q48d3Wn
+          private-key: ${{ secrets.AUTHOR_APP_PRIVATE_KEY }}
+          repositories: lago
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Merge the graph pull request when every gate is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          R="repos/${GITHUB_REPOSITORY}"
+          refuse() { echo "::notice::Not merged: $1"; exit 0; }
+          # Anything that cannot be read ends the step before the merge.
+          gh api -X GET "$R/pulls" -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:graph/platform" > open.json
+          [ "$(jq length open.json)" = "1" ] || refuse "no open graph pull request"
+          N="$(jq '.[0].number' open.json)"
+          gh api "$R/pulls/$N" > pr.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .user.login == "boiuna-author[bot]" and .head.ref == "graph/platform" and
+            .head.repo.full_name == $repo and .base.ref == "main" and .draft == false and
+            .state == "open" and (.labels | map(.name) | index("needs-owner") | not)' pr.json > /dev/null ||
+            refuse "not the workflow's pull request, or it waits for the owner"
+          HEAD="$(jq -r .head.sha pr.json)"
+          gh api --paginate "$R/pulls/$N/files?per_page=100" | jq -s add > files.json
+          jq -e --slurpfile pr pr.json '
+            length > 0 and length == $pr[0].changed_files and
+            all(.[]; [.filename, .previous_filename // .filename] | all(startswith("docs/graph/generated/")))' files.json > /dev/null ||
+            refuse "a change outside docs/graph/generated, or an incomplete file list"
+          gh api "$R/rules/branches/main" |
+            jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]]' > required.json
+          gh api --paginate "$R/commits/$HEAD/check-runs?per_page=100" | jq -s '[.[].check_runs[]]' > runs.json
+          gh api --paginate "$R/commits/$HEAD/statuses?per_page=100" | jq -s 'add // [] | group_by(.context) | map(max_by(.id))' > statuses.json
+          # Each required name must be there, from GitHub Actions, and every entry of it a success.
+          jq -e --slurpfile runs runs.json --slurpfile statuses statuses.json '
+            length > 0 and all(.[];
+              . as $need |
+              ([$runs[0][] | select(.name == $need.context) |
+                  {ok: (.status == "completed" and .conclusion == "success"), source: (.app.id == 15368)}] +
+               [$statuses[0][] | select(.context == $need.context) |
+                  {ok: (.state == "success"), source: (.creator.login == "github-actions[bot]")}]) as $found |
+              ($need.integration_id // 15368) == 15368 and ($found | length) > 0 and all($found[]; .ok and .source))' required.json > /dev/null ||
+            refuse "a required check is missing, not successful or from another source"
+          # The merge is refused by GitHub if the head moved.
+          GH_TOKEN="$APP_TOKEN" gh api -X PUT "$R/pulls/$N/merge" -f sha="$HEAD" -f merge_method=squash

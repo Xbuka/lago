@@ -4,6 +4,9 @@ Shared review policy for Copilot Code Review, frontier reviewers, and `tempo/sac
 Humans remain accountable for merge approval; automated findings are advisory.
 One exception, once `LAG-S-012` is in place: small dependency updates merge when all gates
 are green, and a blocking verdict stops them (`ADR-016`).
+A second one (`ADR-020`): the `dependency-graph` workflow merges its own pull request, by its exact
+head commit and without GitHub auto-merge, when it changes only `docs/graph/generated` and every
+required check passed on that commit. The `needs-owner` label stops it.
 
 ## Passes
 Run three passes and tag every finding with its pass:

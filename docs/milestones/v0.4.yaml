@@ -28,7 +28,7 @@ in_scope:
   - Codex as the reserve engine of the proposal judge and the auto review, off until the owner signs it in (LAG-S-019, ADR-014)
 out_of_scope:
   - Unverified vendor lock-in outside Ports & Adapters
-  - L4 fully unsupervised production merges (remains hard-disabled), except small dependency updates under ADR-016
+  - L4 fully unsupervised production merges (remains hard-disabled), except small dependency updates under ADR-016 and graph-only pull requests under ADR-020
 exit_criteria:
   - id: EC-1
     statement: Measured routing savings from Decision Ladder with zero quality regression
