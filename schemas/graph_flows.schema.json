@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boiuna.xbuka.local/schemas/graph_flows.schema.json",
+  "title": "Boiuna Declared Flows and Run-Time Calls (graph_flows/1)",
+  "description": "Hand-written input of the dependency graph (LAG-ADR-020): only what cannot be extracted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "calls", "flows"],
+  "properties": {
+    "schema_version": { "const": "graph_flows/1" },
+    "calls": { "type": "array", "items": { "$ref": "#/$defs/call" } },
+    "flows": { "type": "array", "items": { "$ref": "#/$defs/flow" } }
+  },
+  "$defs": {
+    "endpoint": {
+      "description": "The anchor proves the declaration. node widens the graph node from the anchored file to a folder.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchor"],
+      "properties": {
+        "node": { "$ref": "ast_anchor.schema.json#/$defs/repo_rel_path" },
+        "anchor": {
+          "allOf": [{ "$ref": "ast_anchor.schema.json#/$defs/ast_anchor" }],
+          "required": ["repo"]
+        }
+      }
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "from", "to"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["calls", "reads", "writes"] },
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "parts", "tests"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/endpoint" } },
+        "tests": {
+          "description": "Empty means the flow has no test yet, so reaching it runs every flow.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/endpoint" }
+        }
+      }
+    }
+  }
+}
