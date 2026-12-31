@@ -17,6 +17,12 @@ describe("dependency-graph workflow", () => {
     for (const s of steps.filter((s) => s.uses)) expect(s.uses).toMatch(/@[a-f0-9]{40}$/);
   });
 
+  // No folder above the step names a bun version, so the bare shim fails on the runner.
+  test("runs the generator with an explicit bun version", () => {
+    const generate = steps.find((s) => s.name === "Generate the graph")!;
+    expect(generate.run).toStartWith("mise x bun@1.5.0 -- bun ");
+  });
+
   test("keeps no credential in a checkout and gives the workflow token no write", () => {
     for (const s of steps.filter((s) => s.uses?.startsWith("actions/checkout@"))) expect(s.with?.["persist-credentials"]).toBe(false);
     expect(workflow.permissions).toEqual({});
