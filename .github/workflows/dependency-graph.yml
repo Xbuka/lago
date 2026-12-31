@@ -104,12 +104,15 @@ jobs:
             gh api -H "Accept: application/vnd.github.raw+json" "$R/contents/$DIR/platform.json?ref=$1" > old.json 2>/dev/null &&
               cmp -s <(jq -S 'del(.commits)' old.json) <(jq -S 'del(.commits)' out/platform.json)
           }
+          gh api -X GET "$R/pulls" -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:${BRANCH}" > open.json
+          OPEN="$(jq length open.json)"
           if same main; then
+            # main caught up by another way: an open graph pull request is out of date.
+            [ "$OPEN" = "0" ] || gh api -X PATCH "$R/pulls/$(jq '.[0].number' open.json)" -f state=closed > /dev/null
             echo "The graph on main is current."
             exit 0
           fi
           BASE="$(gh api "$R/git/ref/heads/main" --jq .object.sha)"
-          OPEN="$(gh api -X GET "$R/pulls" -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:${BRANCH}" --jq length)"
           if [ "$OPEN" != "0" ] && same "$BRANCH" &&
             [ "$(gh api "$R/commits/$BRANCH" --jq '.parents[0].sha')" = "$BASE" ]; then
             echo "The open pull request is current."
@@ -125,15 +128,16 @@ jobs:
           gh api "$R/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$COMMIT" > /dev/null 2>&1 ||
             gh api -X PATCH "$R/git/refs/heads/$BRANCH" -f sha="$COMMIT" -F force=true > /dev/null
           if [ "$OPEN" = "0" ]; then
-            printf '%s\n' \
-              '## Intent & Spec Traceability' \
-              '- **Milestone / Spec / Task:** `LAG-M-V0.4` / `LAG-S-017` / `LAG-T-017-03`' \
-              '- **Why:** records what is already on `main` of the seven repos.' \
-              '' \
-              '## Execution & Routing Summary' \
-              '- **Agent / Model:** the `dependency-graph` workflow, no model' \
-              '- **Scope:** `docs/graph/generated`' \
-              '- **Key Decisions:** Generated files only, merged by the workflow when every required check passes (ADR-020, question 3).' > body.md
+            cat > body.md <<'BODY'
+          ## Intent & Spec Traceability
+          - **Milestone / Spec / Task:** `LAG-M-V0.4` / `LAG-S-017` / `LAG-T-017-03`
+          - **Why:** records what is already on `main` of the seven repos.
+
+          ## Execution & Routing Summary
+          - **Agent / Model:** the `dependency-graph` workflow, no model
+          - **Scope:** `docs/graph/generated`
+          - **Key Decisions:** Generated files only, merged by the workflow when every required check passes (ADR-020, question 3).
+          BODY
             gh api "$R/pulls" -f title="chore(graph): update the platform dependency graph" \
               -f head="$BRANCH" -f base=main -F body=@body.md --jq .html_url
           fi
