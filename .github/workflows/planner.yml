@@ -14,10 +14,10 @@ permissions:
 
 jobs:
   planner:
-    uses: Xbuka/quilombo/.github/workflows/reusable-planner.yml@d7c983fd75535eec94e785e8eadc484aa4421ff3 # LAG-ADR-018
+    uses: Xbuka/quilombo/.github/workflows/reusable-planner.yml@a0eac47c8fdfdcd5762ac73514760e7a018b0a9a # LAG-ADR-018
     with:
       enabled: true
-      quilombo_ref: d7c983fd75535eec94e785e8eadc484aa4421ff3
+      quilombo_ref: a0eac47c8fdfdcd5762ac73514760e7a018b0a9a
       owner_id: "7072378"
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
