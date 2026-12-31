@@ -30,7 +30,8 @@
     "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
     "node_id": {
       "type": "string",
-      "pattern": "^(repo|component|contract|infrastructure|pipeline|flow|test):[A-Za-z0-9_./-]+$"
+      "pattern": "^(repo|component|contract|infrastructure|pipeline|flow|test):[A-Za-z0-9_./-]+$",
+      "not": { "pattern": "(:|/)\\.\\.(/|$)" }
     },
     "node": {
       "type": "object",
@@ -45,7 +46,18 @@
         "repo": { "$ref": "ast_anchor.schema.json#/$defs/repo_enum" },
         "path": { "$ref": "ast_anchor.schema.json#/$defs/repo_rel_path" },
         "title": { "type": "string", "minLength": 1 }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "flow" } } },
+          "then": { "required": ["title"] },
+          "else": { "required": ["repo"] }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["component", "contract", "infrastructure", "pipeline", "test"] } } },
+          "then": { "required": ["path"] }
+        }
+      ]
     },
     "edge": {
       "type": "object",
