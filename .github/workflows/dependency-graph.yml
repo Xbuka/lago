@@ -81,7 +81,7 @@ jobs:
         with:
           install_args: bun@1.5.0
       - name: Generate the graph
-        run: bun generator/scripts/dependency_graph.ts generate --root repos --out out
+        run: mise x bun@1.5.0 -- bun generator/scripts/dependency_graph.ts generate --root repos --out out
       - name: Mint the author App token
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
