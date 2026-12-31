@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import Ajv2020 from "ajv/dist/2020";
 import addFormats from "ajv-formats";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..", "..");
@@ -24,7 +24,7 @@ describe("every schema compiles as Draft 2020-12", () => {
   }
 });
 
-for (const name of ["run_record", "routing_decision", "control_band_event", "knowledge_pack", "deploy_smoke_receipt", "change_usage"]) {
+for (const name of ["run_record", "routing_decision", "control_band_event", "knowledge_pack", "deploy_smoke_receipt", "change_usage", "graph_flows", "dependency_graph"]) {
   describe(name, () => {
     const validate = compile(`${name}.schema.json`);
     for (const [kind, expected] of [["valid", true], ["invalid", false]] as const) {
@@ -45,4 +45,14 @@ test("control_band_event.metric matches policies/bands.yaml", () => {
   };
   const schema = readJson(join(root, "schemas", "control_band_event.schema.json"));
   expect([...schema.properties.metric.enum].sort()).toEqual(policy.metrics.map((m) => m.name).sort());
+});
+
+test("docs/graph/flows.yaml validates against graph_flows/1", () => {
+  const validate = compile("graph_flows.schema.json");
+  expect(validate(Bun.YAML.parse(readFileSync(join(root, "docs", "graph", "flows.yaml"), "utf8")))).toBe(true);
+});
+
+test("the generated graph, when present, validates against dependency_graph/1", () => {
+  const file = join(root, "docs", "graph", "generated", "platform.json");
+  if (existsSync(file)) expect(compile("dependency_graph.schema.json")(readJson(file))).toBe(true);
 });
