@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Validate contracts in CI with the released pixies
 why: ADR-015 keeps one implementation of contract validation, shared as a released binary.
-delivery: implemented-unverified
+delivery: verified
 risk_class: medium
 owner_only: false
 depends_on: []
