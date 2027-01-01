@@ -1,0 +1,22 @@
+schema_version: task/1
+id: LAG-T-018-02
+spec: LAG-S-018
+milestone: LAG-M-V0.4
+repo: quilombo
+title: Store the key of the author app
+objective: The owner stores the private key of boiuna-author in each agent-pr environment after the apply.
+executor_hint: owner
+acs:
+  - AC-3
+anchors:
+  - path: infra/github/README.md
+    symbol: Author app
+    kind: section
+touch:
+  - infra/github/README.md
+tests_frozen: []
+verify_commands:
+  - mise run secret-scan
+done_when: The secrets exist.
+max_diff_lines: 20
+updated: "2026-12-30"
