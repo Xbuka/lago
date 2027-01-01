@@ -27,6 +27,7 @@
 - Git/GitHub content in English; chat with owner in Portuguese.
 - Each PR carries one usage marker comment (`schemas/change_usage.schema.json`, LAG-S-011); unmeasured values are `null`, never estimated.
 - **2-mistake rule:** add a line here only after an agent repeats the same mistake twice.
+- **Proposal PRs need an independent judge (owner rule, interim):** a PR proposing an ADR or an architecture spec merges only with an Antigravity (`agy`) verdict posted on the PR for its head SHA, using `tempo/evals/saci/rubric.json` (`saci-qualitative-v1`): `pass` on `architecture`, `clarity`, `cohesion` and `tradeoffs`, and no critical finding. No verdict, no merge.
 
 ## Things Agents Get Wrong
 - Never commit/push/merge to `main` — PR-only with Option A artifacts (`Contract` + mandatory HEAD-pinned `Proof`).
