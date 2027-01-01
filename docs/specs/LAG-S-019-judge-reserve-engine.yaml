@@ -5,7 +5,7 @@ app: brain
 milestone: LAG-M-V0.4
 title: Ask Codex when the judge or the reviewer gets no answer from agy
 why: A spent agy quota leaves the proposal judge and the auto review red, so every pull request waits.
-delivery: approved
+delivery: verified
 risk_class: high
 owner_only: false
 depends_on: []
@@ -100,4 +100,4 @@ tasks:
   - LAG-T-019-01
   - LAG-T-019-02
   - LAG-T-019-03
-updated: "2026-12-30"
+updated: "2027-01-01"
