@@ -34,6 +34,6 @@ jobs:
       # Codex answers only when agy gives no answer (LAG-S-019); it needs `codex login` on the
       # runner user. The pins also leave the graph JSON unread in the graph pull request (LAG-S-017).
       fallback: codex
-      tempo_ref: "9aa7fd2799e3074bc9bf4ea342354d331e4c0278" # LAG-T-017-03
+      tempo_ref: "851c31d48bc063127f477e615b4f3d19e8689369" # LAG-T-017-03
     secrets:
       REVIEWER_APP_PRIVATE_KEY: ${{ secrets.REVIEWER_APP_PRIVATE_KEY }}
